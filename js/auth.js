@@ -101,9 +101,11 @@
             btn.type = 'button';
             btn.title = 'Account / Sincronizzazione cloud';
             btn.onclick = fsOpenAccount;
-            btn.className = 'fixed z-40 top-3 right-3 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 flex items-center justify-center text-slate-500 hover:text-emerald-600';
+            btn.className = 'p-2 rounded-xl transition-colors text-slate-500 hover:text-emerald-600 hover:bg-emerald-50';
             btn.innerHTML = '<i class="fa-solid fa-cloud text-sm"></i>';
-            document.body.appendChild(btn);
+            const actions = document.getElementById('fs-header-actions');
+            if (actions) actions.insertBefore(btn, actions.firstChild);
+            else document.body.appendChild(btn);
 
             const modal = document.createElement('div');
             modal.id = 'fs-account-modal';
@@ -139,7 +141,7 @@
 
         function fsRenderAccount() {
             const btn = document.getElementById('fs-account-btn');
-            if (btn) btn.className = 'fixed z-40 top-3 right-3 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 flex items-center justify-center hover:text-emerald-600 ' + (fsUser ? 'text-emerald-600' : 'text-slate-500');
+            if (btn) btn.className = 'p-2 rounded-xl transition-colors hover:text-emerald-600 hover:bg-emerald-50 ' + (fsUser ? 'text-emerald-600' : 'text-slate-500');
             const body = document.getElementById('fs-account-body');
             if (!body) return;
 
