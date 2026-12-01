@@ -1,12 +1,12 @@
 // Service worker: network-first con fallback su cache, così l'app si apre anche offline
 // e non resta mai ferma su una versione vecchia del codice.
 // Per rilasciare un aggiornamento: incrementa VERSION. Gli utenti vedranno l'avviso "Nuova versione disponibile".
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const CACHE = 'frigosmart-' + VERSION;
 const SHELL = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
-  './js/core.js', './js/normalize.js', './js/ui.js', './js/inventory.js', './js/recipes-data.js', './js/recipes.js', './js/library.js', './js/scanner.js', './js/gemini.js',
-  './js/menu.js', './js/shopping.js', './js/saved.js', './js/main.js',
+  './js/config.js', './js/core.js', './js/normalize.js', './js/ui.js', './js/inventory.js', './js/recipes-data.js', './js/recipes.js', './js/library.js', './js/scanner.js', './js/gemini.js',
+  './js/menu.js', './js/shopping.js', './js/saved.js', './js/auth.js', './js/main.js',
   './icons/icon-192.png', './icons/icon-512.png'
 ];
 
@@ -30,8 +30,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Mai in cache le chiamate a Gemini (contengono la chiave e risposte dinamiche)
-  if (url.hostname === 'generativelanguage.googleapis.com') return;
+  // Mai in cache le chiamate a Gemini (chiave + risposte dinamiche) né a Supabase (auth/API)
+  if (url.hostname === 'generativelanguage.googleapis.com' || url.hostname.endsWith('.supabase.co')) return;
   e.respondWith(
     fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) {

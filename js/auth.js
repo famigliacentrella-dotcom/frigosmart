@@ -1,0 +1,224 @@
+        // ====================================================================
+        // AUTENTICAZIONE SUPABASE + HOUSEHOLD  (Fase 2)
+        // ====================================================================
+        // Layer ADDITIVO e non invasivo: stabilisce l'identità dell'utente e il
+        // suo household. NON sostituisce ancora il salvataggio su localStorage
+        // (quello è la Fase 3). Se Supabase non è raggiungibile o non configurato,
+        // l'app continua a funzionare esattamente come prima.
+
+        let sbClient = null;
+        let fsUser = null;
+        let fsHouseholdId = null;
+
+        const HOUSEHOLD_KEY = 'frigosmart_household_id';
+
+        function fsSupabase() {
+            if (sbClient) return sbClient;
+            if (typeof supabase === 'undefined' || typeof SUPABASE_CONFIG === 'undefined') return null;
+            try {
+                sbClient = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+            } catch (err) {
+                console.warn('[FrigoSmart] Supabase non inizializzabile:', err);
+                sbClient = null;
+            }
+            return sbClient;
+        }
+
+        async function fsSendMagicLink(email) {
+            const c = fsSupabase();
+            if (!c) throw new Error('Supabase non configurato.');
+            const { error } = await c.auth.signInWithOtp({
+                email: email,
+                options: { emailRedirectTo: window.location.origin + window.location.pathname }
+            });
+            if (error) throw error;
+        }
+
+        async function fsSignOut() {
+            const c = fsSupabase();
+            if (c) await c.auth.signOut();
+            fsUser = null;
+            fsHouseholdId = null;
+            localStorage.removeItem(HOUSEHOLD_KEY);
+            fsRenderAccount();
+        }
+
+        // Al primo accesso: trova l'household dell'utente o ne crea uno nuovo.
+        async function fsResolveHousehold() {
+            const c = fsSupabase();
+            if (!c || !fsUser) return null;
+            const saved = localStorage.getItem(HOUSEHOLD_KEY);
+            const { data: memberships, error } = await c.from('household_members').select('household_id');
+            if (error) throw error;
+            if (memberships && memberships.length) {
+                const match = saved && memberships.some(m => m.household_id === saved);
+                fsHouseholdId = match ? saved : memberships[0].household_id;
+            } else {
+                const base = fsUser.email ? fsUser.email.split('@')[0] : 'me';
+                const { data, error: rpcErr } = await c.rpc('create_household', { p_name: 'Casa di ' + base });
+                if (rpcErr) throw rpcErr;
+                fsHouseholdId = data;
+            }
+            localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+            return fsHouseholdId;
+        }
+
+        async function fsCreateInvite() {
+            const c = fsSupabase();
+            if (!c || !fsHouseholdId) throw new Error('Nessun household attivo.');
+            const { data, error } = await c.rpc('create_invite', { p_household: fsHouseholdId });
+            if (error) throw error;
+            return data; // codice invito
+        }
+
+        async function fsJoinByCode(code) {
+            const c = fsSupabase();
+            if (!c) throw new Error('Supabase non configurato.');
+            const { data, error } = await c.rpc('redeem_invite', { p_code: (code || '').trim() });
+            if (error) throw error;
+            fsHouseholdId = data;
+            localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+            return data;
+        }
+
+        // --------------------------------------------------------------------
+        // UI: pulsante account + modale
+        // --------------------------------------------------------------------
+        function fsBuildAccountUI() {
+            if (document.getElementById('fs-account-btn')) return;
+
+            const btn = document.createElement('button');
+            btn.id = 'fs-account-btn';
+            btn.type = 'button';
+            btn.title = 'Account / Sincronizzazione cloud';
+            btn.onclick = fsOpenAccount;
+            btn.className = 'fixed z-40 top-3 right-3 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 flex items-center justify-center text-slate-500 hover:text-emerald-600';
+            btn.innerHTML = '<i class="fa-solid fa-cloud text-sm"></i>';
+            document.body.appendChild(btn);
+
+            const modal = document.createElement('div');
+            modal.id = 'fs-account-modal';
+            modal.className = 'hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5" onclick="event.stopPropagation()">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold text-slate-800"><i class="fa-solid fa-cloud text-emerald-600 mr-2"></i>Sincronizzazione cloud</h3>
+                        <button type="button" onclick="fsCloseAccount()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div id="fs-account-body" class="space-y-3 text-sm text-slate-600"></div>
+                    <div id="fs-account-status" class="hidden mt-3 p-2.5 rounded-xl text-xs font-semibold"></div>
+                </div>`;
+            modal.onclick = fsCloseAccount;
+            document.body.appendChild(modal);
+        }
+
+        function fsOpenAccount() { fsBuildAccountUI(); fsRenderAccount(); document.getElementById('fs-account-modal').classList.remove('hidden'); }
+        function fsCloseAccount() { const m = document.getElementById('fs-account-modal'); if (m) m.classList.add('hidden'); }
+
+        function fsAccountStatus(msg, kind) {
+            const box = document.getElementById('fs-account-status');
+            if (!box) return;
+            const styles = {
+                info: 'bg-slate-100 text-slate-600',
+                ok: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                error: 'bg-rose-50 text-rose-700 border border-rose-200'
+            };
+            box.className = 'mt-3 p-2.5 rounded-xl text-xs font-semibold ' + (styles[kind] || styles.info);
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function fsRenderAccount() {
+            const btn = document.getElementById('fs-account-btn');
+            if (btn) btn.className = 'fixed z-40 top-3 right-3 w-9 h-9 rounded-full bg-white shadow-md border border-slate-200 flex items-center justify-center hover:text-emerald-600 ' + (fsUser ? 'text-emerald-600' : 'text-slate-500');
+            const body = document.getElementById('fs-account-body');
+            if (!body) return;
+
+            if (!fsSupabase()) {
+                body.innerHTML = '<p>Supabase non è configurato in questa build.</p>';
+                return;
+            }
+
+            if (!fsUser) {
+                body.innerHTML = `
+                    <p>Accedi con la tua email per sincronizzare il frigo tra più dispositivi. Riceverai un link di accesso (nessuna password).</p>
+                    <input id="fs-email" type="email" inputmode="email" placeholder="latua@email.it"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                    <button type="button" onclick="fsHandleLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i>Inviami il link di accesso
+                    </button>
+                    <p class="text-xs text-slate-400">La sincronizzazione dei dati arriverà nella fase successiva: per ora l'app continua a salvare in locale.</p>`;
+            } else {
+                body.innerHTML = `
+                    <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
+                    <p class="text-xs text-slate-500">Household attivo: <code>${escapeHtml(fsHouseholdId || '—')}</code></p>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="fsHandleInvite()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-user-plus mr-1"></i>Genera codice invito</button>
+                        <button type="button" onclick="fsSignOut()" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs"><i class="fa-solid fa-right-from-bracket mr-1"></i>Esci</button>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100">
+                        <p class="text-xs text-slate-500 mb-1">Hai un codice invito per entrare in un'altra casa?</p>
+                        <div class="flex gap-2">
+                            <input id="fs-code" type="text" placeholder="CODICE" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 uppercase">
+                            <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Entra</button>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        async function fsHandleLogin() {
+            const email = (document.getElementById('fs-email')?.value || '').trim();
+            if (!email) { fsAccountStatus('Inserisci la tua email.', 'error'); return; }
+            try {
+                fsAccountStatus('Invio del link in corso...', 'info');
+                await fsSendMagicLink(email);
+                fsAccountStatus('Link inviato! Controlla la posta e apri il link da questo dispositivo.', 'ok');
+            } catch (err) {
+                fsAccountStatus('Errore: ' + (err.message || err), 'error');
+            }
+        }
+
+        async function fsHandleInvite() {
+            try {
+                const code = await fsCreateInvite();
+                fsAccountStatus('Codice invito (valido 14 giorni): ' + code, 'ok');
+            } catch (err) {
+                fsAccountStatus('Errore: ' + (err.message || err), 'error');
+            }
+        }
+
+        async function fsHandleJoin() {
+            const code = (document.getElementById('fs-code')?.value || '').trim();
+            if (!code) { fsAccountStatus('Inserisci un codice.', 'error'); return; }
+            try {
+                await fsJoinByCode(code);
+                fsAccountStatus('Sei entrato nella casa. Household: ' + fsHouseholdId, 'ok');
+                fsRenderAccount();
+            } catch (err) {
+                fsAccountStatus('Errore: ' + (err.message || err), 'error');
+            }
+        }
+
+        // --------------------------------------------------------------------
+        // Avvio: rileva sessione esistente (anche dopo il click sul magic link)
+        // --------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', async () => {
+            fsBuildAccountUI();
+            const c = fsSupabase();
+            if (!c) return;
+            try {
+                const { data } = await c.auth.getSession();
+                if (data?.session?.user) {
+                    fsUser = data.session.user;
+                    try { await fsResolveHousehold(); } catch (e) { console.warn('[FrigoSmart] household:', e); }
+                }
+            } catch (err) {
+                console.warn('[FrigoSmart] sessione:', err);
+            }
+            c.auth.onAuthStateChange(async (_event, session) => {
+                fsUser = session?.user || null;
+                if (fsUser) { try { await fsResolveHousehold(); } catch (e) { console.warn(e); } }
+                fsRenderAccount();
+            });
+            fsRenderAccount();
+        });
