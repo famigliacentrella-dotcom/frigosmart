@@ -1,0 +1,131 @@
+        // ====================================================================
+        // SINCRONIZZAZIONE DATI CON SUPABASE  (Fase 3)
+        // ====================================================================
+        // Quando l'utente è loggato con un household, inventario / lista spesa /
+        // barcode vengono letti e scritti su Supabase (per household), con
+        // localStorage come copia offline. Se non c'è login/household, l'app
+        // continua a usare solo localStorage, esattamente come prima.
+        //
+        // Integrazione "a monte": avvolge le funzioni globali saveData e
+        // rememberBarcode, così tutti i punti del codice che le chiamano
+        // sincronizzano automaticamente, senza modifiche sparse.
+
+        let fsCloudReady = false;   // true solo dopo il primo caricamento dal cloud
+        let fsPushTimer = null;
+
+        // -------- mappatura colonne DB <-> oggetti dell'app --------
+        function fsNum(v) { return v == null ? null : Number(v); } // numeric arriva come stringa da PostgREST
+
+        function fsMapInvFromDb(r) {
+            return { id: r.id, name: r.name, location: r.location, qty: fsNum(r.qty), unit: r.unit,
+                     expiry: r.expiry || '', buyQty: fsNum(r.buy_qty), category: r.category };
+        }
+        function fsMapShopFromDb(r) {
+            return { id: r.id, name: r.name, qty: fsNum(r.qty), unit: r.unit, location: r.location,
+                     checked: !!r.checked, category: r.category, auto: !!r.auto };
+        }
+        function fsMapInvToDb(i) {
+            return { id: i.id, household_id: fsHouseholdId, name: i.name, location: i.location || null,
+                     qty: (i.qty == null ? null : Number(i.qty)), unit: i.unit || null,
+                     expiry: (i.expiry || null), buy_qty: (i.buyQty == null ? null : Number(i.buyQty)),
+                     category: i.category || null };
+        }
+        function fsMapShopToDb(s) {
+            return { id: s.id, household_id: fsHouseholdId, name: s.name,
+                     qty: (s.qty == null ? null : Number(s.qty)), unit: s.unit || null,
+                     location: s.location || null, checked: !!s.checked, category: s.category || null, auto: !!s.auto };
+        }
+
+        // -------- caricamento iniziale dal cloud (chiamato dopo il login) --------
+        async function fsCloudLoad() {
+            const c = (typeof fsSupabase === 'function') ? fsSupabase() : null;
+            if (!c || !fsHouseholdId) return;
+            try {
+                const [invRes, shopRes, bcRes] = await Promise.all([
+                    c.from('inventory').select('*').eq('household_id', fsHouseholdId),
+                    c.from('shopping_list').select('*').eq('household_id', fsHouseholdId),
+                    c.from('barcodes').select('*')
+                ]);
+                if (invRes.error) throw invRes.error;
+                if (shopRes.error) throw shopRes.error;
+
+                inventory = (invRes.data || []).map(fsMapInvFromDb);
+                shoppingList = (shopRes.data || []).map(fsMapShopFromDb);
+
+                if (!bcRes.error && Array.isArray(bcRes.data)) {
+                    bcRes.data.forEach(b => { barcodeCache[b.code] = { name: b.name, qty: fsNum(b.qty), unit: b.unit || '' }; });
+                    if (typeof saveBarcodeCache === 'function') saveBarcodeCache();
+                }
+
+                if (typeof sanitizeIds === 'function') sanitizeIds();
+
+                // aggiorna la copia locale SENZA ri-sincronizzare nel cloud
+                try {
+                    localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
+                    localStorage.setItem(STORAGE_KEYS.SHOPPING, JSON.stringify(shoppingList));
+                } catch (e) { /* quota piena: si ignora */ }
+
+                fsCloudReady = true;  // da ora in poi è sicuro scrivere nel cloud
+                if (typeof updateShoppingBadges === 'function') updateShoppingBadges();
+                if (typeof switchTab === 'function') switchTab(typeof currentTab !== 'undefined' ? currentTab : 'inventory');
+            } catch (err) {
+                console.warn('[FrigoSmart] cloud load:', err);
+                if (typeof showToast === 'function') showToast('Dati cloud non caricati: uso la copia locale.', 'warning');
+            }
+        }
+
+        // -------- scrittura nel cloud (debounce) --------
+        function fsCloudPush() {
+            if (!fsCloudReady || !fsHouseholdId) return;   // guardia: mai prima del primo load
+            clearTimeout(fsPushTimer);
+            fsPushTimer = setTimeout(fsDoPush, 800);
+        }
+
+        async function fsDeleteMissing(table, localIds) {
+            const c = fsSupabase();
+            const { data, error } = await c.from(table).select('id').eq('household_id', fsHouseholdId);
+            if (error) throw error;
+            const keep = new Set(localIds);
+            const toDelete = (data || []).map(r => r.id).filter(id => !keep.has(id));
+            if (toDelete.length) {
+                const { error: delErr } = await c.from(table).delete().eq('household_id', fsHouseholdId).in('id', toDelete);
+                if (delErr) throw delErr;
+            }
+        }
+
+        async function fsDoPush() {
+            const c = (typeof fsSupabase === 'function') ? fsSupabase() : null;
+            if (!c || !fsHouseholdId || !fsCloudReady) return;
+            try {
+                const invRows = inventory.map(fsMapInvToDb);
+                const shopRows = shoppingList.map(fsMapShopToDb);
+                if (invRows.length) { const { error } = await c.from('inventory').upsert(invRows); if (error) throw error; }
+                if (shopRows.length) { const { error } = await c.from('shopping_list').upsert(shopRows); if (error) throw error; }
+                // elimina dal cloud solo ciò che non è più presente in locale (nel proprio household)
+                await fsDeleteMissing('inventory', inventory.map(i => i.id));
+                await fsDeleteMissing('shopping_list', shoppingList.map(s => s.id));
+            } catch (err) {
+                console.warn('[FrigoSmart] cloud push:', err);
+                if (typeof showToast === 'function') showToast('Sincronizzazione cloud non riuscita (dati salvati in locale).', 'warning');
+            }
+        }
+
+        async function fsCloudPushBarcode(code) {
+            const c = (typeof fsSupabase === 'function') ? fsSupabase() : null;
+            if (!c || !fsUser) return;   // i barcode sono condivisi: basta essere loggati
+            const b = barcodeCache[code];
+            if (!b) return;
+            try {
+                await c.from('barcodes').upsert({ code: code, name: b.name, qty: (b.qty == null ? null : Number(b.qty)), unit: b.unit || null });
+            } catch (err) { console.warn('[FrigoSmart] barcode push:', err); }
+        }
+
+        // -------- aggancio alle funzioni esistenti (wrapping) --------
+        if (typeof saveData === 'function') {
+            const _fsOrigSaveData = saveData;
+            saveData = function () { _fsOrigSaveData.apply(this, arguments); fsCloudPush(); };
+        }
+        if (typeof rememberBarcode === 'function') {
+            const _fsOrigRememberBarcode = rememberBarcode;
+            rememberBarcode = function (code, data) { _fsOrigRememberBarcode(code, data); fsCloudPushBarcode(code); };
+        }
