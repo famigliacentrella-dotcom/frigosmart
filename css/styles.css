@@ -1,0 +1,52 @@
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8faf9;
+            color: #1e293b;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @keyframes slideInUp {
+            from { transform: translateY(16px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-slide-up { animation: slideInUp 0.25s ease-out forwards; }
+        .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+
+        /* Resizable ingredient selector */
+        .resizable-y {
+            resize: vertical;
+            overflow-y: auto;
+            min-height: 100px;
+            max-height: 70vh;
+        }
+        .resizable-y::-webkit-resizer {
+            display: none;
+        }
+        .resize-handle {
+            height: 14px;
+            cursor: ns-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .resize-handle::after {
+            content: '';
+            width: 32px;
+            height: 4px;
+            border-radius: 2px;
+            background: #cbd5e1;
+            transition: background 0.15s;
+        }
+        .resize-handle:hover::after,
+        .resize-handle:active::after {
+            background: #64748b;
+        }
