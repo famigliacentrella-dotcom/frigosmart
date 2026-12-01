@@ -1,0 +1,1099 @@
+{
+  "version": 2,
+  "exportedAt": "2026-12-01T19:23:12.848Z",
+  "inventory": [
+    {
+      "id": "inv_4",
+      "name": "Parmigiano Reggiano",
+      "location": "Frigo",
+      "qty": 280,
+      "unit": "g",
+      "expiry": "2026-12-15",
+      "buyQty": 180,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_5",
+      "name": "Kefir",
+      "location": "Frigo",
+      "qty": 1,
+      "unit": "conf",
+      "expiry": "2026-12-03",
+      "buyQty": 2,
+      "category": "altro"
+    },
+    {
+      "id": "inv_7",
+      "name": "Piselli surgelati",
+      "location": "Freezer",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2027-02-28",
+      "buyQty": 400,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_8",
+      "name": "Riso Arborio",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2028-05-18",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_9",
+      "name": "Pasta (Penne)",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2027-06-18",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_10",
+      "name": "Farina 00",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "kg",
+      "expiry": "2027-04-29",
+      "buyQty": 1,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_11",
+      "name": "Olio EVO",
+      "location": "Dispensa",
+      "qty": 750,
+      "unit": "ml",
+      "expiry": "2027-07-28",
+      "buyQty": 750,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796066372040",
+      "name": "Zucchero",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "kg",
+      "expiry": "",
+      "buyQty": 1,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796066402732",
+      "name": "Sale marino integrale",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "kg",
+      "expiry": "",
+      "buyQty": 1,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796066472906",
+      "name": "Pasta (Ditalini)",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-10-05",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796066584046",
+      "name": "Pasta (Stelline)",
+      "location": "Dispensa",
+      "qty": 100,
+      "unit": "g",
+      "expiry": "2029-02-05",
+      "buyQty": 100,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796066640024",
+      "name": "Pasta (Mista)",
+      "location": "Dispensa",
+      "qty": 350,
+      "unit": "g",
+      "expiry": "2029-08-27",
+      "buyQty": 350,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796066689636",
+      "name": "Riso (Arborio)",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-09-25",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796066819284",
+      "name": "Pasta (Spaghetti)",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-09-06",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796066857336",
+      "name": "Pasta (Vermicelli)",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-08-05",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796066925573",
+      "name": "Acido Citrico",
+      "location": "Dispensa",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "",
+      "buyQty": 200,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796066961643",
+      "name": "Farina di semola",
+      "location": "Dispensa",
+      "qty": 1000,
+      "unit": "g",
+      "expiry": "2027-09-20",
+      "buyQty": 1000,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796066999759",
+      "name": "Farina di mandorle",
+      "location": "Dispensa",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "2026-12-31",
+      "buyQty": 200,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796067117356",
+      "name": "Farina di mais (Precotta) harepas",
+      "location": "Dispensa",
+      "qty": 1000,
+      "unit": "g",
+      "expiry": "2027-03-02",
+      "buyQty": 1000,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796067161628",
+      "name": "Olio di cocco",
+      "location": "Dispensa",
+      "qty": 600,
+      "unit": "ml",
+      "expiry": "2028-03-18",
+      "buyQty": 200,
+      "category": "frutta"
+    },
+    {
+      "id": "inv_1796067219284",
+      "name": "Tonno all'olio oliva",
+      "location": "Dispensa",
+      "qty": 430,
+      "unit": "g",
+      "expiry": "2032-05-21",
+      "buyQty": 180,
+      "category": "pesce"
+    },
+    {
+      "id": "inv_1796067301858",
+      "name": "Marmellata fragole",
+      "location": "Dispensa",
+      "qty": 690,
+      "unit": "g",
+      "expiry": "2029-08-26",
+      "buyQty": 340,
+      "category": "conserve"
+    },
+    {
+      "id": "inv_1796067396967",
+      "name": "Farina di ceci",
+      "location": "Dispensa",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "2027-09-03",
+      "buyQty": 200,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796067456658",
+      "name": "Tonno al naturale",
+      "location": "Dispensa",
+      "qty": 300,
+      "unit": "g",
+      "expiry": "2029-04-10",
+      "buyQty": 250,
+      "category": "pesce"
+    },
+    {
+      "id": "inv_1796067525501",
+      "name": "Marmellata di fichi",
+      "location": "Dispensa",
+      "qty": 330,
+      "unit": "g",
+      "expiry": "2028-07-16",
+      "buyQty": 330,
+      "category": "conserve"
+    },
+    {
+      "id": "inv_1796067572350",
+      "name": "Pasta (tagliolini uovo)",
+      "location": "Dispensa",
+      "qty": 125,
+      "unit": "g",
+      "expiry": "2028-11-19",
+      "buyQty": 125,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796067602962",
+      "name": "Ceci secchi",
+      "location": "Dispensa",
+      "qty": 250,
+      "unit": "g",
+      "expiry": "",
+      "buyQty": 250,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796067659196",
+      "name": "Fagioli occhio",
+      "location": "Dispensa",
+      "qty": 400,
+      "unit": "g",
+      "expiry": "2028-04-30",
+      "buyQty": 400,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796067690953",
+      "name": "Lenticchie secche",
+      "location": "Dispensa",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "2028-11-01",
+      "buyQty": 200,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796067722212",
+      "name": "Quinoa",
+      "location": "Dispensa",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "",
+      "buyQty": 200,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796067756115",
+      "name": "Semi di girasole",
+      "location": "Dispensa",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "2027-07-15",
+      "buyQty": 200,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796067794761",
+      "name": "Semi di chia",
+      "location": "Dispensa",
+      "qty": 175,
+      "unit": "g",
+      "expiry": "2027-05-28",
+      "buyQty": 175,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796067831277",
+      "name": "Cous Cous di ceci",
+      "location": "Dispensa",
+      "qty": 250,
+      "unit": "g",
+      "expiry": "2027-09-30",
+      "buyQty": 250,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796067861092",
+      "name": "Cous cous",
+      "location": "Dispensa",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "2027-09-04",
+      "buyQty": 200,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796067895900",
+      "name": "Farro perlato",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2027-03-20",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796067948960",
+      "name": "Olio semi di lino",
+      "location": "Dispensa",
+      "qty": 250,
+      "unit": "ml",
+      "expiry": "2027-08-11",
+      "buyQty": 250,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796067986636",
+      "name": "Olio di semi di lino",
+      "location": "Dispensa",
+      "qty": 250,
+      "unit": "ml",
+      "expiry": "2027-03-01",
+      "buyQty": 250,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796068030874",
+      "name": "Olio cocado",
+      "location": "Dispensa",
+      "qty": 90,
+      "unit": "ml",
+      "expiry": "2028-07-01",
+      "buyQty": 90,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796068070157",
+      "name": "Latte di soia",
+      "location": "Dispensa",
+      "qty": 1000,
+      "unit": "ml",
+      "expiry": "2027-09-24",
+      "buyQty": 1000,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796068098901",
+      "name": "Latte",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "ml",
+      "expiry": "2027-01-22",
+      "buyQty": 500,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796068143240",
+      "name": "Lievito alimentare",
+      "location": "Dispensa",
+      "qty": 300,
+      "unit": "g",
+      "expiry": "2027-07-15",
+      "buyQty": 300,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796069541020",
+      "name": "Zefiro Zucchero di canna finissimo",
+      "location": "Dispensa",
+      "qty": 750,
+      "unit": "g",
+      "expiry": "",
+      "buyQty": 750,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796133698210_0m7t",
+      "name": "Uova fresche",
+      "location": "Frigo",
+      "qty": 6,
+      "unit": "pz",
+      "expiry": "",
+      "buyQty": 6,
+      "category": "uova"
+    },
+    {
+      "id": "inv_1796140979168",
+      "name": "Farina tipo 2",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "kg",
+      "expiry": "2027-04-08",
+      "buyQty": 1,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141021516",
+      "name": "Uova fresche medie da allevamento a terra categoria a",
+      "location": "Dispensa",
+      "qty": 10,
+      "unit": "pz",
+      "expiry": "2026-12-05",
+      "buyQty": 10,
+      "category": "uova"
+    },
+    {
+      "id": "inv_1796141084020",
+      "name": "Farina grano duro Saragolla",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "kg",
+      "expiry": "2027-03-08",
+      "buyQty": 1,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141143011",
+      "name": "Farina di segale",
+      "location": "Dispensa",
+      "qty": 400,
+      "unit": "g",
+      "expiry": "2028-10-02",
+      "buyQty": 400,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141215744",
+      "name": "Latte",
+      "location": "Dispensa",
+      "qty": 1600,
+      "unit": "ml",
+      "expiry": "2027-03-16",
+      "buyQty": 1600,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796141254162",
+      "name": "Olio extra vergine d oliva",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "L",
+      "expiry": "2027-11-23",
+      "buyQty": 1,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796141289894",
+      "name": "Olio di semi di arachide",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "L",
+      "expiry": "2027-12-01",
+      "buyQty": 1,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796141347021",
+      "name": "Olio oliva",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "L",
+      "expiry": "2028-02-10",
+      "buyQty": 1,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796141381746",
+      "name": "Sugna",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 500,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796141433662",
+      "name": "I legumi ceci giganti",
+      "location": "Dispensa",
+      "qty": 400,
+      "unit": "g",
+      "expiry": "2027-10-30",
+      "buyQty": 400,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796141464130",
+      "name": "Latte intero microfiltrado",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "L",
+      "expiry": "2027-02-08",
+      "buyQty": 1,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796141511404",
+      "name": "Riso Arborio",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "kg",
+      "expiry": "2028-06-17",
+      "buyQty": 1,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141548840",
+      "name": "Salsa pomodoro",
+      "location": "Dispensa",
+      "qty": 1,
+      "unit": "L",
+      "expiry": "",
+      "buyQty": 1,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796141581361",
+      "name": "Fiocchi di avena integrali",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2027-05-27",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141615810",
+      "name": "Semola GR 500 Sedani",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-09-03",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141662277",
+      "name": "Farfalle rigate",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-09-08",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141699074",
+      "name": "Cinesine N 57",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-05-07",
+      "buyQty": 500,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796141734829",
+      "name": "Ditali rigati n°47",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-08-16",
+      "buyQty": 500,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796141787363",
+      "name": "Pasta Rigacuore",
+      "location": "Dispensa",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2029-07-19",
+      "buyQty": 500,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796141828737",
+      "name": "Birra Peroni",
+      "location": "Dispensa",
+      "qty": 3,
+      "unit": "pz",
+      "expiry": "",
+      "buyQty": 3,
+      "category": "bevande"
+    },
+    {
+      "id": "inv_1796141912339",
+      "name": "Nettare mirtillo",
+      "location": "Frigo",
+      "qty": 6,
+      "unit": "pz",
+      "expiry": "2027-10-31",
+      "buyQty": 6,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796141957210",
+      "name": "Bitter Classico",
+      "location": "Dispensa",
+      "qty": 6,
+      "unit": "pz",
+      "expiry": "",
+      "buyQty": 6,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796141983653",
+      "name": "Patate rosse",
+      "location": "Dispensa",
+      "qty": 3,
+      "unit": "kg",
+      "expiry": "",
+      "buyQty": 3,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796142053374",
+      "name": "Salsa 500 gr",
+      "location": "Dispensa",
+      "qty": 13,
+      "unit": "pz",
+      "expiry": "2027-12-31",
+      "buyQty": 13,
+      "category": "condimenti"
+    },
+    {
+      "id": "inv_1796142072054",
+      "name": "Pelati",
+      "location": "Dispensa",
+      "qty": 3,
+      "unit": "pz",
+      "expiry": "2027-12-31",
+      "buyQty": 3,
+      "category": "conserve"
+    },
+    {
+      "id": "inv_1796142160765",
+      "name": "Pecorino",
+      "location": "Frigo",
+      "qty": 900,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 900,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796142892483",
+      "name": "Soppressata",
+      "location": "Frigo",
+      "qty": 1,
+      "unit": "pz",
+      "expiry": "2027-12-31",
+      "buyQty": 1,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796142954463",
+      "name": "Pancetta arrotolata",
+      "location": "Frigo",
+      "qty": 250,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 250,
+      "category": "salumi"
+    },
+    {
+      "id": "inv_1796142979023",
+      "name": "Capicollo",
+      "location": "Frigo",
+      "qty": 150,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 150,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796143153393",
+      "name": "Pecorino",
+      "location": "Frigo",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 200,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796143193009",
+      "name": "Guanciale",
+      "location": "Frigo",
+      "qty": 400,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 400,
+      "category": "salumi"
+    },
+    {
+      "id": "inv_1796143222882",
+      "name": "Salsiccia stagionata",
+      "location": "Frigo",
+      "qty": 4,
+      "unit": "pz",
+      "expiry": "2027-12-31",
+      "buyQty": 2,
+      "category": "carne"
+    },
+    {
+      "id": "inv_1796143247668",
+      "name": "Soppressata",
+      "location": "Frigo",
+      "qty": 2,
+      "unit": "pz",
+      "expiry": "2027-12-31",
+      "buyQty": 2,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796143406791",
+      "name": "Pecorino",
+      "location": "Frigo",
+      "qty": 400,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 400,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796143427400",
+      "name": "Pecorino",
+      "location": "Frigo",
+      "qty": 700,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 700,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796143458947",
+      "name": "Soppressata",
+      "location": "Frigo",
+      "qty": 500,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 500,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796143504524",
+      "name": "Soppressata",
+      "location": "Frigo",
+      "qty": 450,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 450,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796143530975",
+      "name": "Frittole",
+      "location": "Frigo",
+      "qty": 60,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 60,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796143587487",
+      "name": "Acciughe salate",
+      "location": "Frigo",
+      "qty": 170,
+      "unit": "g",
+      "expiry": "2027-04-01",
+      "buyQty": 170,
+      "category": "altro"
+    },
+    {
+      "id": "inv_1796143660921",
+      "name": "Sfoglia fresca all'uovo per lasagne",
+      "location": "Frigo",
+      "qty": 250,
+      "unit": "g",
+      "expiry": "2026-12-11",
+      "buyQty": 250,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796143670748",
+      "name": "Sfoglia fresca all'uovo per lasagne",
+      "location": "Frigo",
+      "qty": 250,
+      "unit": "g",
+      "expiry": "2026-12-11",
+      "buyQty": 250,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796143701675",
+      "name": "Pancetta arrotolata",
+      "location": "Frigo",
+      "qty": 820,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 820,
+      "category": "salumi"
+    },
+    {
+      "id": "inv_1796143743274",
+      "name": "Farina granoturco franco",
+      "location": "Frigo",
+      "qty": 430,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 430,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796143764704",
+      "name": "Pecorino",
+      "location": "Frigo",
+      "qty": 200,
+      "unit": "g",
+      "expiry": "2027-12-31",
+      "buyQty": 200,
+      "category": "formaggi"
+    },
+    {
+      "id": "inv_1796143927170",
+      "name": "Pasta brise",
+      "location": "Frigo",
+      "qty": 2,
+      "unit": "pz",
+      "expiry": "2026-12-05",
+      "buyQty": 2,
+      "category": "pasta"
+    },
+    {
+      "id": "inv_1796143968804",
+      "name": "Pomodorini Piccadilly",
+      "location": "Frigo",
+      "qty": 1000,
+      "unit": "g",
+      "expiry": "2026-12-31",
+      "buyQty": 1000,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796143996029",
+      "name": "Olive taggiasche snocciolate",
+      "location": "Frigo",
+      "qty": 135,
+      "unit": "g",
+      "expiry": "2029-09-08",
+      "buyQty": 135,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796144053997",
+      "name": "Peperoni sottoaceto",
+      "location": "Frigo",
+      "qty": 3,
+      "unit": "pz",
+      "expiry": "2026-12-31",
+      "buyQty": 3,
+      "category": "ortaggi"
+    },
+    {
+      "id": "inv_1796144204791",
+      "name": "Farina di avena",
+      "location": "Frigo",
+      "qty": 700,
+      "unit": "g",
+      "expiry": "2028-09-28",
+      "buyQty": 700,
+      "category": "pasta"
+    }
+  ],
+  "shoppingList": [
+    {
+      "id": "shop_1796131408955_hacc",
+      "name": "Zucchine",
+      "qty": 3,
+      "unit": "pz",
+      "location": "Frigo",
+      "checked": false,
+      "category": "ortaggi",
+      "auto": true
+    },
+    {
+      "id": "shop_1796131443825_r2eq",
+      "name": "Pasta (Mafaldotte)",
+      "qty": 250,
+      "unit": "g",
+      "location": "Dispensa",
+      "checked": false,
+      "category": "pasta",
+      "auto": true
+    },
+    {
+      "id": "shop_1796136643330",
+      "name": "Olio di lino (Spay)",
+      "qty": 1,
+      "unit": "pz",
+      "location": "Frigo",
+      "checked": false,
+      "category": "condimenti"
+    },
+    {
+      "id": "shop_1796136665782",
+      "name": "Farina Mais",
+      "qty": 1,
+      "unit": "pz",
+      "location": "Dispensa",
+      "checked": false,
+      "category": "pasta"
+    },
+    {
+      "id": "shop_1796136681444",
+      "name": "Lievito",
+      "qty": 2,
+      "unit": "pz",
+      "location": "Frigo",
+      "checked": false,
+      "category": "condimenti"
+    }
+  ],
+  "weeklyMenu": {},
+  "savedRecipes": [],
+  "barcodes": {
+    "20283360": {
+      "name": "Fiocchi di avena integrali",
+      "qty": 500,
+      "unit": "g"
+    },
+    "80067955": {
+      "name": "Birra Peroni",
+      "qty": 3,
+      "unit": "pz"
+    },
+    "8003100890672": {
+      "name": "Uova fresche medie da allevamento a terra categoria a",
+      "qty": 10,
+      "unit": "pz"
+    },
+    "8009355002259": {
+      "name": "Farina di segale",
+      "qty": 400,
+      "unit": "g"
+    },
+    "8017596142191": {
+      "name": "Latte",
+      "qty": 1600,
+      "unit": "ml"
+    },
+    "8010445000192": {
+      "name": "Olio extra vergine d oliva",
+      "qty": 1,
+      "unit": "L"
+    },
+    "8003100893536": {
+      "name": "Olio di semi di arachide",
+      "qty": 1,
+      "unit": "L"
+    },
+    "8011845005657": {
+      "name": "Olio oliva",
+      "qty": 1,
+      "unit": "L"
+    },
+    "8006280030401": {
+      "name": "I legumi ceci giganti",
+      "qty": 400,
+      "unit": "g"
+    },
+    "8003100892713": {
+      "name": "Latte intero microfiltrado",
+      "qty": 1,
+      "unit": "L"
+    },
+    "8026156002189": {
+      "name": "Riso Arborio",
+      "qty": 1,
+      "unit": "kg"
+    },
+    "8004690054406": {
+      "name": "Semola GR 500 Sedani",
+      "qty": 500,
+      "unit": "g"
+    },
+    "8004690106600": {
+      "name": "Farfalle rigate",
+      "qty": 500,
+      "unit": "g"
+    },
+    "8004690055717": {
+      "name": "Cinesine N 57",
+      "qty": 500,
+      "unit": "g"
+    },
+    "8004690054703": {
+      "name": "Ditali rigati n°47",
+      "qty": 500,
+      "unit": "g"
+    },
+    "8004690110003": {
+      "name": "Pasta Rigacuore",
+      "qty": 500,
+      "unit": "g"
+    },
+    "8003100875327": {
+      "name": "Nettare mirtillo",
+      "qty": 6,
+      "unit": "pz"
+    },
+    "8003100816573": {
+      "name": "Bitter Classico",
+      "qty": 6,
+      "unit": "pz"
+    },
+    "2042128003448": {
+      "name": "Acciughe salate",
+      "qty": 170,
+      "unit": "g"
+    },
+    "8003100873392": {
+      "name": "Sfoglia fresca all'uovo per lasagne",
+      "qty": 250,
+      "unit": "g"
+    },
+    "8003100023575": {
+      "name": "Pasta brise",
+      "qty": 2,
+      "unit": "pz"
+    },
+    "4034031323322": {
+      "name": "Pomodorini Piccadilly",
+      "qty": 1000,
+      "unit": "g"
+    },
+    "8005695000535": {
+      "name": "Olive taggiasche snocciolate",
+      "qty": 135,
+      "unit": "g"
+    },
+    "8018211903098": {
+      "name": "Farina di avena",
+      "qty": 700,
+      "unit": "g"
+    }
+  }
+}
