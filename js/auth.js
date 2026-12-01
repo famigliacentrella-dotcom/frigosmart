@@ -40,6 +40,12 @@
             fsUser = null;
             fsHouseholdId = null;
             localStorage.removeItem(HOUSEHOLD_KEY);
+            if (typeof fsCloudReady !== 'undefined') fsCloudReady = false;
+            if (typeof loadData === 'function') {
+                loadData();
+                if (typeof loadBarcodeCache === 'function') loadBarcodeCache();
+                if (typeof switchTab === 'function') switchTab(typeof currentTab !== 'undefined' ? currentTab : 'inventory');
+            }
             fsRenderAccount();
         }
 
@@ -60,6 +66,7 @@
                 fsHouseholdId = data;
             }
             localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+            if (typeof fsCloudLoad === 'function') { try { await fsCloudLoad(); } catch (e) { console.warn('[FrigoSmart] cloud load:', e); } }
             return fsHouseholdId;
         }
 
@@ -78,6 +85,8 @@
             if (error) throw error;
             fsHouseholdId = data;
             localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+            if (typeof fsCloudReady !== 'undefined') fsCloudReady = false;
+            if (typeof fsCloudLoad === 'function') { try { await fsCloudLoad(); } catch (e) { console.warn(e); } }
             return data;
         }
 
