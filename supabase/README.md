@@ -16,7 +16,7 @@ Tabelle (schema `public`):
 
 - ID mantenuti come `text` (gli stessi generati dall'app: `inv_*`, `shop_*`), per compatibilità col codice esistente.
 - `buyQty` → colonna `buy_qty`.
-- **RLS**: attivo su tutte le tabelle, **nessuna policy ancora definita** → con la anon key non si legge/scrive. Da definire prima di collegare l'app (oggi usa `localStorage`).
+- **RLS**: attivo su tutte le tabelle, con policy **"Public full access"** (ALL per `anon` e `authenticated`) → accesso aperto via anon key, scelta per uso personale (vedi `migrations/20261201200300_anon_rls_policies.sql`). Da irrigidire con autenticazione se l'app diventa multi-utente.
 - `weeklyMenu` e `savedRecipes`: vuoti nel backup, tabelle non ancora create.
 
 ## File
