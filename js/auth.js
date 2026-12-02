@@ -49,7 +49,9 @@
             fsRenderAccount();
         }
 
-        // Al primo accesso: trova l'household dell'utente o ne crea uno nuovo.
+        // Al login: trova l'household dell'utente. NON ne crea uno automaticamente,
+        // così chi riceve un invito può entrare nella casa esistente senza ritrovarsi
+        // prima in una casa vuota creata di default (e membro di due case).
         async function fsResolveHousehold() {
             const c = fsSupabase();
             if (!c || !fsUser) return null;
@@ -59,15 +61,27 @@
             if (memberships && memberships.length) {
                 const match = saved && memberships.some(m => m.household_id === saved);
                 fsHouseholdId = match ? saved : memberships[0].household_id;
+                localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+                if (typeof fsCloudLoad === 'function') { try { await fsCloudLoad(); } catch (e) { console.warn('[FrigoSmart] cloud load:', e); } }
             } else {
-                const base = fsUser.email ? fsUser.email.split('@')[0] : 'me';
-                const { data, error: rpcErr } = await c.rpc('create_household', { p_name: 'Casa di ' + base });
-                if (rpcErr) throw rpcErr;
-                fsHouseholdId = data;
+                fsHouseholdId = null;
+                localStorage.removeItem(HOUSEHOLD_KEY);
             }
-            localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
-            if (typeof fsCloudLoad === 'function') { try { await fsCloudLoad(); } catch (e) { console.warn('[FrigoSmart] cloud load:', e); } }
             return fsHouseholdId;
+        }
+
+        // Crea esplicitamente una nuova casa e ne rende l'utente owner.
+        async function fsCreateHousehold() {
+            const c = fsSupabase();
+            if (!c || !fsUser) throw new Error('Devi prima accedere.');
+            const base = fsUser.email ? fsUser.email.split('@')[0] : 'me';
+            const { data, error } = await c.rpc('create_household', { p_name: 'Casa di ' + base });
+            if (error) throw error;
+            fsHouseholdId = data;
+            localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+            if (typeof fsCloudReady !== 'undefined') fsCloudReady = false;
+            if (typeof fsCloudLoad === 'function') { try { await fsCloudLoad(); } catch (e) { console.warn(e); } }
+            return data;
         }
 
         async function fsCreateInvite() {
@@ -159,12 +173,25 @@
                         <i class="fa-solid fa-paper-plane mr-1.5"></i>Inviami il link di accesso
                     </button>
                     <p class="text-xs text-slate-400">La sincronizzazione dei dati arriverà nella fase successiva: per ora l'app continua a salvare in locale.</p>`;
+            } else if (!fsHouseholdId) {
+                body.innerHTML = `
+                    <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
+                    <p>Non sei ancora in nessuna casa. Scegli come procedere:</p>
+                    <button type="button" onclick="fsHandleCreateHouse()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-solid fa-house-chimney mr-1.5"></i>Crea la mia casa</button>
+                    <div class="pt-2 border-t border-slate-100">
+                        <p class="text-xs text-slate-500 mb-1">Oppure entra in una casa esistente con un codice invito:</p>
+                        <div class="flex gap-2">
+                            <input id="fs-code" type="text" placeholder="CODICE" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 uppercase">
+                            <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Entra</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="fsSignOut()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs"><i class="fa-solid fa-right-from-bracket mr-1"></i>Esci</button>`;
             } else {
                 body.innerHTML = `
                     <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
-                    <p class="text-xs text-slate-500">Household attivo: <code>${escapeHtml(fsHouseholdId || '—')}</code></p>
+                    <p class="text-xs text-slate-500">Casa attiva: <code>${escapeHtml(fsHouseholdId || '—')}</code></p>
                     <div class="flex gap-2">
-                        <button type="button" onclick="fsHandleInvite()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-user-plus mr-1"></i>Genera codice invito</button>
+                        <button type="button" onclick="fsHandleInvite()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-user-plus mr-1"></i>Invita in questa casa</button>
                         <button type="button" onclick="fsSignOut()" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs"><i class="fa-solid fa-right-from-bracket mr-1"></i>Esci</button>
                     </div>
                     <div class="pt-2 border-t border-slate-100">
@@ -189,10 +216,21 @@
             }
         }
 
+        async function fsHandleCreateHouse() {
+            try {
+                fsAccountStatus('Creazione casa in corso...', 'info');
+                await fsCreateHousehold();
+                fsRenderAccount();
+                fsAccountStatus('Casa creata! I tuoi dati verranno sincronizzati.', 'ok');
+            } catch (err) {
+                fsAccountStatus('Errore: ' + (err.message || err), 'error');
+            }
+        }
+
         async function fsHandleInvite() {
             try {
                 const code = await fsCreateInvite();
-                fsAccountStatus('Codice invito (valido 14 giorni): ' + code, 'ok');
+                fsAccountStatus('Codice invito (valido 14 giorni): ' + code + ' — condividilo con chi vuoi far entrare in questa casa.', 'ok');
             } catch (err) {
                 fsAccountStatus('Errore: ' + (err.message || err), 'error');
             }
@@ -227,9 +265,13 @@
                 console.warn('[FrigoSmart] sessione:', err);
             }
             c.auth.onAuthStateChange(async (_event, session) => {
+                const wasLoggedIn = !!fsUser;
                 fsUser = session?.user || null;
                 if (fsUser) { try { await fsResolveHousehold(); } catch (e) { console.warn(e); } }
                 fsRenderAccount();
+                // Appena loggato ma senza casa: apri la finestra per guidare la scelta (crea/entra)
+                if (fsUser && !wasLoggedIn && !fsHouseholdId) fsOpenAccount();
             });
             fsRenderAccount();
+            if (fsUser && !fsHouseholdId) fsOpenAccount();
         });
