@@ -347,6 +347,7 @@
                 if (data?.session?.user) {
                     fsUser = data.session.user;
                     try { await fsResolveHousehold(); } catch (e) { console.warn('[FrigoSmart] household:', e); }
+                    if (typeof fsLoadSharedRecipes === 'function') { try { await fsLoadSharedRecipes(); } catch (e) { console.warn(e); } }
                 }
             } catch (err) {
                 console.warn('[FrigoSmart] sessione:', err);
@@ -355,6 +356,7 @@
                 const wasLoggedIn = !!fsUser;
                 fsUser = session?.user || null;
                 if (fsUser) { try { await fsResolveHousehold(); } catch (e) { console.warn(e); } }
+                if (fsUser && typeof fsLoadSharedRecipes === 'function') { try { await fsLoadSharedRecipes(); } catch (e) { console.warn(e); } }
                 fsRenderAccount();
                 // Appena loggato ma senza casa: apri la finestra per guidare la scelta (crea/entra)
                 if (fsUser && !wasLoggedIn && !fsHouseholdId) fsOpenAccount();
