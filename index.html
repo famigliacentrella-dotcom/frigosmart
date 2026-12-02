@@ -287,6 +287,10 @@
                             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500"><i class="fa-solid fa-book-open mr-1 text-emerald-600"></i>Ricette pronte (senza AI)</h3>
                             <span id="library-count" class="text-[11px] font-semibold text-slate-400"></span>
                         </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input id="library-search" type="text" oninput="setLibrarySearch(this.value)" placeholder="Cerca ricetta o ingrediente..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm text-slate-800">
+                        </div>
                         <div id="library-matches" class="space-y-2"></div>
                         <p class="text-[10px] text-slate-400 leading-snug">Funzionano anche senza chiave API. Se hai allergie o intolleranze, controlla sempre le etichette degli alimenti.</p>
                     </div>

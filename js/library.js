@@ -39,16 +39,25 @@
         }
 
         function getLibraryMatches() {
+            const q = (librarySearchTerm || '').toLowerCase().trim();
             return RECIPE_LIBRARY
                 .filter(libraryRecipePassesFilters)
+                .filter(r => !q || r.titolo.toLowerCase().includes(q) || r.ingredienti.some(ing => ing.nome.toLowerCase().includes(q)))
                 .map(r => ({ r, s: scoreLibraryRecipe(r) }))
                 .filter(x => selectedMainIds.size === 0 || x.s.coveredMains > 0)
-                .sort((a, b) => b.s.score - a.s.score);
+                .sort((a, b) => a.r.titolo.localeCompare(b.r.titolo, 'it', { sensitivity: 'base' }));
         }
 
         let libraryShowAll = false;
         function toggleLibraryShowAll() {
             libraryShowAll = !libraryShowAll;
+            renderLibraryMatches();
+        }
+
+        let librarySearchTerm = '';
+        function setLibrarySearch(v) {
+            librarySearchTerm = v;
+            libraryShowAll = false;
             renderLibraryMatches();
         }
 
