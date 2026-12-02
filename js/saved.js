@@ -28,7 +28,10 @@
                                 </span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(r.mealType || 'Pasto')}</span>
                             </div>
-                            <button onclick="deleteSavedRecipe('${r.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i class="fa-solid fa-trash text-xs"></i></button>
+                            <div class="flex items-center gap-1">
+                                <button onclick="shareSavedRecipe('${r.id}')" title="Condividi con tutti" class="text-slate-400 hover:text-emerald-600 p-1"><i class="fa-solid fa-share-nodes text-xs"></i></button>
+                                <button onclick="deleteSavedRecipe('${r.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
                         </div>
                         <h4 onclick="openSavedRecipeInGenerator('${r.id}')" class="font-extrabold text-slate-800 text-base cursor-pointer hover:text-indigo-600 leading-snug">${escapeHtml(r.titolo)}</h4>
                         <p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(r.descrizione)}</p>
