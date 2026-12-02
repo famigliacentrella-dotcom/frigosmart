@@ -342,5 +342,158 @@
                     _M('Cuoci a vapore.', 'Cottura a vapore', '20 min', '120°C', 'Vel. 1', false, 'Cestello vapore'),
                     _M('Controlla che il pollo sia cotto all\'interno, senza parti rosa. Condisci con olio e sale.', '', '', '', '', false, '')
                 ]
+            },
+            {
+                id: 'lib_carbonara', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Spaghetti alla carbonara', descrizione: 'La classica carbonara con guanciale, uova e pecorino, senza panna.',
+                tempoMinuti: 20, difficolta: 'Media', porzioni: 2, tags: [],
+                ingredienti: [
+                    { nome: 'Pasta', quantita: 180, unita: 'g' }, { nome: 'Guanciale', quantita: 100, unita: 'g' },
+                    { nome: 'Uova', quantita: 3, unita: 'pz' }, { nome: 'Pecorino', quantita: 50, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Metti a bollire abbondante acqua salata e cuoci la pasta al dente.'),
+                    _T('Taglia il guanciale a listarelle e rosolalo in una padella a fuoco medio, senza olio, finché è croccante.'),
+                    _T('In una ciotola sbatti i tuorli con il pecorino grattugiato e una macinata di pepe; aggiungi un cucchiaio di acqua di cottura.'),
+                    _T('Scola la pasta e versala nella padella con il guanciale, fuori dal fuoco. Unisci la crema di uova e mescola velocemente, allungando con acqua di cottura fino a renderla cremosa.'),
+                    _T('Servi subito con altro pecorino e pepe.')
+                ]
+            },
+            {
+                id: 'lib_amatriciana', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Pasta all\'amatriciana', descrizione: 'Guanciale croccante, pomodoro e pecorino.',
+                tempoMinuti: 25, difficolta: 'Facile', porzioni: 2, tags: [],
+                ingredienti: [
+                    { nome: 'Pasta', quantita: 180, unita: 'g' }, { nome: 'Guanciale', quantita: 100, unita: 'g' },
+                    { nome: 'Pelati', quantita: 300, unita: 'g' }, { nome: 'Pecorino', quantita: 40, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Rosola il guanciale a listarelle in padella senza olio, finché è croccante. Togline metà e tienila da parte.'),
+                    _T('Aggiungi i pelati schiacciati, sala e cuoci il sugo a fuoco medio per 12-15 minuti.'),
+                    _T('Cuoci la pasta al dente e scolala tenendo un po\' di acqua di cottura.'),
+                    _T('Salta la pasta nel sugo, aggiungi il pecorino e il guanciale tenuto da parte. Servi con pepe.')
+                ]
+            },
+            {
+                id: 'lib_cacio_pepe', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Spaghetti cacio e pepe', descrizione: 'Tre ingredienti, tanta cremina: pecorino, pepe e pasta.',
+                tempoMinuti: 15, difficolta: 'Media', porzioni: 2, tags: ['vegetariano'],
+                ingredienti: [
+                    { nome: 'Pasta', quantita: 180, unita: 'g' }, { nome: 'Pecorino', quantita: 70, unita: 'g' },
+                    { nome: 'Pepe', quantita: 2, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Cuoci la pasta in poca acqua salata, così sarà più ricca di amido.'),
+                    _T('Tosta il pepe macinato grossolanamente in una padella per un minuto.'),
+                    _T('In una ciotola mescola il pecorino grattugiato con poca acqua di cottura tiepida fino a una crema (non bollente, o si formano grumi).'),
+                    _T('Scola la pasta al dente, uniscila al pepe con un po\' di acqua di cottura, poi aggiungi la crema di pecorino mescolando fuori dal fuoco. Servi subito.')
+                ]
+            },
+            {
+                id: 'lib_gricia', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Pasta alla gricia', descrizione: 'La "carbonara senza uovo": guanciale e pecorino.',
+                tempoMinuti: 20, difficolta: 'Facile', porzioni: 2, tags: [],
+                ingredienti: [
+                    { nome: 'Pasta', quantita: 180, unita: 'g' }, { nome: 'Guanciale', quantita: 100, unita: 'g' },
+                    { nome: 'Pecorino', quantita: 50, unita: 'g' }, { nome: 'Pepe', quantita: 2, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Rosola il guanciale a listarelle senza olio, finché è croccante. Tieni da parte il grasso.'),
+                    _T('Cuoci la pasta al dente e scolala tenendo acqua di cottura.'),
+                    _T('Salta la pasta nella padella con il guanciale, aggiungendo acqua di cottura.'),
+                    _T('Fuori dal fuoco manteca con il pecorino e una generosa macinata di pepe, allungando se serve. Servi subito.')
+                ]
+            },
+            {
+                id: 'lib_pasta_tonno_pomodorini', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Pasta tonno e pomodorini', descrizione: 'Un primo veloce con tonno, pomodorini e olive.',
+                tempoMinuti: 20, difficolta: 'Facile', porzioni: 2, tags: ['senzaLattosio'],
+                ingredienti: [
+                    { nome: 'Pasta', quantita: 180, unita: 'g' }, { nome: 'Tonno', quantita: 160, unita: 'g' },
+                    { nome: 'Pomodorini', quantita: 250, unita: 'g' }, { nome: 'Olive', quantita: 40, unita: 'g' },
+                    { nome: 'Olio', quantita: 20, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Taglia i pomodorini a metà e saltali in padella con l\'olio per 6-8 minuti.'),
+                    _T('Aggiungi il tonno sgocciolato e le olive, insaporisci un paio di minuti.'),
+                    _T('Cuoci la pasta al dente e scolala tenendo un po\' di acqua.'),
+                    _T('Salta la pasta nel condimento con un filo di acqua di cottura e servi.')
+                ]
+            },
+            {
+                id: 'lib_pasta_ceci', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Pasta e ceci', descrizione: 'Confortante e sostanziosa, con un soffritto leggero.',
+                tempoMinuti: 40, difficolta: 'Facile', porzioni: 2, tags: ['vegetariano', 'senzaLattosio'],
+                ingredienti: [
+                    { nome: 'Ceci', quantita: 150, unita: 'g' }, { nome: 'Pasta', quantita: 140, unita: 'g' },
+                    { nome: 'Pelati', quantita: 150, unita: 'g' }, { nome: 'Olio', quantita: 20, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Se usi ceci secchi, mettili in ammollo la sera prima e lessali finché morbidi (circa 1 ora); in alternativa usa ceci già cotti.'),
+                    _T('Scalda l\'olio, aggiungi i pelati schiacciati e cuoci 5 minuti. Unisci i ceci e un paio di mestoli di acqua calda.'),
+                    _T('Porta a bollore, aggiungi la pasta corta e cuoci mescolando, aggiungendo acqua calda se si asciuga.'),
+                    _T('Aggiusta di sale, lascia riposare 2 minuti e servi con un filo d\'olio a crudo.')
+                ]
+            },
+            {
+                id: 'lib_pasta_fagioli', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Pasta e fagioli', descrizione: 'Un piatto unico caldo e nutriente.',
+                tempoMinuti: 45, difficolta: 'Facile', porzioni: 2, tags: ['vegetariano', 'senzaLattosio'],
+                ingredienti: [
+                    { nome: 'Fagioli', quantita: 150, unita: 'g' }, { nome: 'Pasta', quantita: 140, unita: 'g' },
+                    { nome: 'Pelati', quantita: 150, unita: 'g' }, { nome: 'Olio', quantita: 20, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Ammolla i fagioli secchi la sera prima e lessali finché morbidi; oppure usa fagioli già cotti.'),
+                    _T('Soffriggi l\'olio con i pelati per qualche minuto, poi aggiungi i fagioli e acqua calda a coprire.'),
+                    _T('Frulla una piccola parte dei fagioli per rendere il tutto più cremoso, se ti piace.'),
+                    _T('Unisci la pasta e cuoci mescolando, aggiungendo acqua calda se serve. Sala e servi con olio e pepe.')
+                ]
+            },
+            {
+                id: 'lib_zuppa_lenticchie', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Zuppa di lenticchie', descrizione: 'Zuppa leggera e saporita, senza ammollo.',
+                tempoMinuti: 40, difficolta: 'Facile', porzioni: 2, tags: ['vegetariano', 'senzaGlutine', 'senzaLattosio', 'leggero'],
+                ingredienti: [
+                    { nome: 'Lenticchie', quantita: 180, unita: 'g' }, { nome: 'Pelati', quantita: 200, unita: 'g' },
+                    { nome: 'Patate', quantita: 1, unita: 'pz' }, { nome: 'Olio', quantita: 20, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Sciacqua le lenticchie (non serve ammollo). Taglia la patata a cubetti.'),
+                    _T('Scalda l\'olio, aggiungi i pelati e la patata, insaporisci 3-4 minuti.'),
+                    _T('Unisci le lenticchie e acqua calda fino a coprire di 3-4 dita. Cuoci a fuoco medio per 25-30 minuti.'),
+                    _T('Aggiusta di sale, aggiungi acqua se serve e servi con un filo d\'olio.')
+                ]
+            },
+            {
+                id: 'lib_cous_cous_freddo', mode: 'Tradizionale', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Insalata di cous cous', descrizione: 'Piatto freddo veloce con ceci, pomodorini e olive.',
+                tempoMinuti: 15, difficolta: 'Facile', porzioni: 2, tags: ['vegetariano', 'senzaLattosio'],
+                ingredienti: [
+                    { nome: 'Cous cous', quantita: 150, unita: 'g' }, { nome: 'Ceci', quantita: 120, unita: 'g' },
+                    { nome: 'Pomodorini', quantita: 150, unita: 'g' }, { nome: 'Olive', quantita: 40, unita: 'g' },
+                    { nome: 'Olio', quantita: 20, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Versa il cous cous in una ciotola, coprilo con acqua bollente salata (stesso volume) e un filo d\'olio. Copri e lascia gonfiare 5 minuti, poi sgrana con una forchetta.'),
+                    _T('Taglia i pomodorini a spicchi e le olive a rondelle.'),
+                    _T('Unisci al cous cous i ceci già cotti, i pomodorini e le olive.'),
+                    _T('Condisci con olio, sale e, se vuoi, qualche foglia di basilico. Servi freddo o tiepido.')
+                ]
+            },
+            {
+                id: 'lib_mcs_crema_lenticchie', mode: 'MCS', pasti: ['Pranzo', 'Cena'],
+                titolo: 'Crema di lenticchie (MCS)', descrizione: 'Vellutata di lenticchie cotta e frullata nel boccale.' + _MCS_NOTE,
+                tempoMinuti: 35, difficolta: 'Facile', porzioni: 2, tags: ['vegetariano', 'senzaGlutine', 'senzaLattosio', 'leggero'],
+                ingredienti: [
+                    { nome: 'Lenticchie', quantita: 180, unita: 'g' }, { nome: 'Patate', quantita: 1, unita: 'pz' },
+                    { nome: 'Olio', quantita: 15, unita: 'ml' }
+                ],
+                procedimento: [
+                    _M('Metti nel boccale l\'olio e la patata a cubetti e rosola.', 'Rosolare', '3 min', '120°C', 'Vel. 1', false, 'Spatola'),
+                    _M('Aggiungi le lenticchie sciacquate, 600 ml di acqua e sale. Cuoci.', '', '25 min', '100°C', 'Vel. 1', true, 'Farfalla (max vel. 4)'),
+                    _M('Togli la farfalla e frulla aumentando gradualmente la velocità, fino a una crema liscia.', 'Frullare', '1 min', 'No calore', 'Vel. 8', false, ''),
+                    _M('Assaggia, aggiusta di sale e servi con un filo d\'olio a crudo.', '', '', '', '', false, '')
+                ]
             }
         ];
