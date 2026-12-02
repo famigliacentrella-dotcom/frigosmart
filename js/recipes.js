@@ -115,6 +115,7 @@
 
         function toggleMainIngredient(id) {
             if (selectedMainIds.has(id)) selectedMainIds.delete(id);
+            else selectedMainIds.add(id);
             renderRecipeIngredientSelectors();
         }
 

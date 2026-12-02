@@ -98,42 +98,77 @@
             }
         }
 
+        // Modelli di riserva provati automaticamente se quello scelto risponde 404
+        // (modello non disponibile per quella chiave/versione API).
+        const GEMINI_MODEL_FALLBACKS = ['gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash'];
+
         async function callGeminiWithBackoff(payload, maxRetries = 3) {
             const apiKey = getStoredApiKey();
-            const model = getStoredApiModel();
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-            let delay = 1000;
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                try {
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                        body: JSON.stringify(payload)
-                    });
-                    if (res.status === 403 || res.status === 400) {
-                        const err = new Error('API_KEY_ERROR');
-                        err.code = 'API_KEY_ERROR';
-                        throw err;
-                    }
-                    if (!res.ok) {
-                        if (attempt < maxRetries && (res.status === 429 || res.status >= 500)) {
+            const chosen = getStoredApiModel();
+            const models = [chosen, ...GEMINI_MODEL_FALLBACKS.filter(m => m !== chosen)];
+            let got404 = false;
+            let lastErr = null;
+
+            for (let mi = 0; mi < models.length; mi++) {
+                const model = models[mi];
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+                let delay = 1000;
+                let tryNextModel = false;
+
+                for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                    try {
+                        const res = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.status === 403 || res.status === 400) {
+                            const err = new Error('API_KEY_ERROR');
+                            err.code = 'API_KEY_ERROR';
+                            throw err;
+                        }
+                        if (res.status === 404) {
+                            // Modello non trovato: passa al prossimo di riserva.
+                            got404 = true;
+                            tryNextModel = true;
+                            break;
+                        }
+                        if (!res.ok) {
+                            if (attempt < maxRetries && (res.status === 429 || res.status >= 500)) {
+                                await new Promise(r => setTimeout(r, delay));
+                                delay *= 2;
+                                continue;
+                            }
+                            throw new Error(`Errore API (${res.status})`);
+                        }
+                        const json = await res.json();
+                        // Se ha funzionato un modello diverso da quello salvato, aggiornalo.
+                        if (model !== chosen) {
+                            try { localStorage.setItem(STORAGE_KEYS.API_MODEL, model); } catch (e) {}
+                            if (typeof showToast === 'function') showToast('Modello impostato su ' + model + ' (quello precedente non era disponibile).', 'info');
+                        }
+                        return json;
+                    } catch (err) {
+                        if (err.code === 'API_KEY_ERROR') throw err;
+                        if (attempt < maxRetries) {
                             await new Promise(r => setTimeout(r, delay));
                             delay *= 2;
                             continue;
                         }
-                        throw new Error(`Errore API (${res.status})`);
+                        lastErr = err;
+                        tryNextModel = true;
+                        break;
                     }
-                    return await res.json();
-                } catch (err) {
-                    if (err.code === 'API_KEY_ERROR') throw err;
-                    if (attempt < maxRetries) {
-                        await new Promise(r => setTimeout(r, delay));
-                        delay *= 2;
-                        continue;
-                    }
-                    throw err;
                 }
+                if (!tryNextModel) break;
             }
+
+            if (got404 && !lastErr) {
+                const e = new Error('Il modello di AI selezionato non è disponibile per la tua chiave (404). Apri le Impostazioni e prova un altro modello, oppure verifica la chiave di Google AI Studio.');
+                e.code = 'MODEL_ERROR';
+                throw e;
+            }
+            throw lastErr || new Error('Errore API.');
         }
 
         async function generateRecipe() {
@@ -255,6 +290,9 @@ ${customPrompt ? `\nRICHIESTA SPECIALE DELL'UTENTE:\n${customPrompt}` : ''}`;
                 console.error(err);
                 if (err.code === 'API_KEY_ERROR') {
                     showToast('Chiave API mancante o non valida. Inserisci la tua chiave gratuita di Google AI Studio nelle Impostazioni.', 'error');
+                    openApiSettingsModal();
+                } else if (err.code === 'MODEL_ERROR') {
+                    showToast(err.message, 'error');
                     openApiSettingsModal();
                 } else {
                     showToast('Errore nella generazione della ricetta. Riprova tra poco.', 'error');
