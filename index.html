@@ -69,7 +69,7 @@
                 </nav>
                 <!-- Azioni Header: API Key + Backup + Aggiungi -->
                 <div id="fs-header-actions" class="flex items-center gap-1.5 sm:gap-2">
-                    <button onclick="openApiSettingsModal()" class="px-2.5 py-2 text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-bold" title="Impostazioni Chiave API Gemini">
+                    <button onclick="openApiSettingsModal()" class="px-2.5 py-2 text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-bold" title="Impostazioni AI (Gemini o Claude)">
                         <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0"></span>
                         <i class="fa-solid fa-gear text-xs"></i>
                         <span class="hidden sm:inline">API Key</span>
@@ -666,21 +666,29 @@
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-key text-indigo-600"></i>
-                    Impostazioni AI (Google Gemini)
+                    Impostazioni AI
                 </h3>
                 <button onclick="closeApiSettingsModal()" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <div class="p-3 bg-indigo-50/70 border border-indigo-200/80 rounded-xl text-xs text-slate-700 space-y-1.5 leading-relaxed">
-                <p class="font-bold text-indigo-900"><i class="fa-solid fa-circle-info mr-1"></i>Come ottenere una chiave API gratuita da Google AI Studio:</p>
-                <ol class="list-decimal list-inside space-y-1 text-slate-600">
-                    <li>Vai su <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold underline">aistudio.google.com/apikey</a> e accedi con Google.</li>
-                    <li>Clicca su <strong>Create API key</strong> e copia la chiave (<code class="bg-white px-1 rounded">AIza...</code>).</li>
-                    <li>Incollala qui sotto: viene salvata <strong>solo nel tuo browser</strong> (mai su GitHub e mai nei backup JSON).</li>
-                </ol>
+            <div>
+                <label for="api-provider-select" class="block text-xs font-bold text-slate-600 mb-1">Provider AI</label>
+                <select id="api-provider-select" onchange="onProviderChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                    <option value="gemini">Google Gemini (gratuito)</option>
+                    <option value="claude">Anthropic Claude (a consumo)</option>
+                </select>
             </div>
 
-            <div class="space-y-3">
+            <!-- Blocco Gemini -->
+            <div id="gemini-settings" class="space-y-3">
+                <div class="p-3 bg-indigo-50/70 border border-indigo-200/80 rounded-xl text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                    <p class="font-bold text-indigo-900"><i class="fa-solid fa-circle-info mr-1"></i>Chiave gratuita da Google AI Studio:</p>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-600">
+                        <li>Vai su <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold underline">aistudio.google.com/apikey</a> e accedi con Google.</li>
+                        <li>Clicca su <strong>Create API key</strong> e copia la chiave (<code class="bg-white px-1 rounded">AIza...</code>).</li>
+                        <li>Incollala qui sotto: viene salvata <strong>solo nel tuo browser</strong> (mai su GitHub e mai nei backup JSON).</li>
+                    </ol>
+                </div>
                 <div>
                     <label for="api-key-input" class="block text-xs font-bold text-slate-600 mb-1">Chiave API Google AI Studio</label>
                     <div class="relative">
@@ -690,7 +698,6 @@
                         </button>
                     </div>
                 </div>
-
                 <div>
                     <label for="api-model-select" class="block text-xs font-bold text-slate-600 mb-1">Modello Gemini</label>
                     <select id="api-model-select" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
@@ -699,9 +706,38 @@
                         <option value="gemini-2.0-flash">gemini-2.0-flash</option>
                     </select>
                 </div>
-
-                <div id="api-test-status" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
             </div>
+
+            <!-- Blocco Claude -->
+            <div id="claude-settings" class="space-y-3 hidden">
+                <div class="p-3 bg-orange-50/70 border border-orange-200/80 rounded-xl text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                    <p class="font-bold text-orange-900"><i class="fa-solid fa-circle-info mr-1"></i>Chiave API da Anthropic Claude:</p>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-600">
+                        <li>Vai su <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="text-orange-600 font-bold underline">console.anthropic.com</a> e accedi.</li>
+                        <li>Crea una API key e copiala (<code class="bg-white px-1 rounded">sk-ant-...</code>). Richiede credito attivo sul tuo account Anthropic.</li>
+                        <li>Incollala qui sotto: viene salvata <strong>solo nel tuo browser</strong> (mai su GitHub e mai nei backup JSON).</li>
+                    </ol>
+                </div>
+                <div>
+                    <label for="claude-key-input" class="block text-xs font-bold text-slate-600 mb-1">Chiave API Anthropic</label>
+                    <div class="relative">
+                        <input type="password" id="claude-key-input" autocomplete="off" placeholder="sk-ant-..." class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                        <button type="button" onclick="toggleClaudeKeyVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" title="Mostra/Nascondi">
+                            <i id="claude-key-eye-icon" class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="claude-model-select" class="block text-xs font-bold text-slate-600 mb-1">Modello Claude</label>
+                    <select id="claude-model-select" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                        <option value="claude-3-5-sonnet-latest">claude-3-5-sonnet-latest (Consigliato)</option>
+                        <option value="claude-sonnet-4-5">claude-sonnet-4-5</option>
+                        <option value="claude-3-5-haiku-latest">claude-3-5-haiku-latest (solo testo)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="api-test-status" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
 
             <div class="flex flex-wrap items-center gap-2 pt-2">
                 <button type="button" id="btn-test-api" onclick="testApiConnection()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-1.5 transition-all">

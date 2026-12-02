@@ -8,24 +8,61 @@
             return localStorage.getItem(STORAGE_KEYS.API_MODEL) || 'gemini-2.5-flash';
         }
 
+        function getStoredApiProvider() {
+            return localStorage.getItem(STORAGE_KEYS.API_PROVIDER) || 'gemini';
+        }
+        function getStoredClaudeKey() {
+            return (localStorage.getItem(STORAGE_KEYS.CLAUDE_KEY) || '').trim();
+        }
+        function getStoredClaudeModel() {
+            return localStorage.getItem(STORAGE_KEYS.CLAUDE_MODEL) || 'claude-3-5-sonnet-latest';
+        }
+        // Chiave del provider attivo (per badge e controlli "serve la chiave")
+        function getActiveApiKey() {
+            return getStoredApiProvider() === 'claude' ? getStoredClaudeKey() : getStoredApiKey();
+        }
+
         function updateApiKeyStatusBadge() {
             const dot = document.getElementById('api-status-dot');
             if (!dot) return;
-            const hasKey = getStoredApiKey().length > 0;
+            const hasKey = getActiveApiKey().length > 0;
             dot.className = hasKey
                 ? 'w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0'
                 : 'w-2 h-2 rounded-full bg-amber-500 flex-shrink-0';
         }
 
         function openApiSettingsModal() {
+            document.getElementById('api-provider-select').value = getStoredApiProvider();
             document.getElementById('api-key-input').value = getStoredApiKey();
             document.getElementById('api-key-input').type = 'password';
             document.getElementById('api-key-eye-icon').className = 'fa-solid fa-eye text-sm';
             document.getElementById('api-model-select').value = getStoredApiModel();
+            document.getElementById('claude-key-input').value = getStoredClaudeKey();
+            document.getElementById('claude-key-input').type = 'password';
+            document.getElementById('claude-key-eye-icon').className = 'fa-solid fa-eye text-sm';
+            document.getElementById('claude-model-select').value = getStoredClaudeModel();
+            applyProviderVisibility();
             const statusBox = document.getElementById('api-test-status');
             statusBox.classList.add('hidden');
             statusBox.textContent = '';
             document.getElementById('api-settings-modal').classList.remove('hidden');
+        }
+
+        function applyProviderVisibility() {
+            const prov = document.getElementById('api-provider-select').value;
+            document.getElementById('gemini-settings').classList.toggle('hidden', prov !== 'gemini');
+            document.getElementById('claude-settings').classList.toggle('hidden', prov !== 'claude');
+        }
+        function onProviderChange() {
+            applyProviderVisibility();
+            const statusBox = document.getElementById('api-test-status');
+            if (statusBox) statusBox.classList.add('hidden');
+        }
+        function toggleClaudeKeyVisibility() {
+            const input = document.getElementById('claude-key-input');
+            const icon = document.getElementById('claude-key-eye-icon');
+            if (input.type === 'password') { input.type = 'text'; icon.className = 'fa-solid fa-eye-slash text-sm'; }
+            else { input.type = 'password'; icon.className = 'fa-solid fa-eye text-sm'; }
         }
 
         function closeApiSettingsModal() {
@@ -45,19 +82,30 @@
         }
 
         function saveApiSettings() {
-            const key = document.getElementById('api-key-input').value.trim();
-            const model = document.getElementById('api-model-select').value;
-            if (key) localStorage.setItem(STORAGE_KEYS.API_KEY, key);
-            else localStorage.removeItem(STORAGE_KEYS.API_KEY);
-            localStorage.setItem(STORAGE_KEYS.API_MODEL, model);
+            const provider = document.getElementById('api-provider-select').value;
+            localStorage.setItem(STORAGE_KEYS.API_PROVIDER, provider);
+            // Salva entrambi i provider, così cambiando non si perde nulla.
+            const gKey = document.getElementById('api-key-input').value.trim();
+            if (gKey) localStorage.setItem(STORAGE_KEYS.API_KEY, gKey); else localStorage.removeItem(STORAGE_KEYS.API_KEY);
+            localStorage.setItem(STORAGE_KEYS.API_MODEL, document.getElementById('api-model-select').value);
+            const cKey = document.getElementById('claude-key-input').value.trim();
+            if (cKey) localStorage.setItem(STORAGE_KEYS.CLAUDE_KEY, cKey); else localStorage.removeItem(STORAGE_KEYS.CLAUDE_KEY);
+            localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, document.getElementById('claude-model-select').value);
             updateApiKeyStatusBadge();
             closeApiSettingsModal();
-            showToast(key ? 'Chiave API e modello salvati nel browser!' : 'Impostazioni modello salvate.');
+            const label = provider === 'claude' ? 'Anthropic Claude' : 'Google Gemini';
+            showToast('Impostazioni salvate. Provider attivo: ' + label + '.');
         }
 
         function removeApiKey() {
-            localStorage.removeItem(STORAGE_KEYS.API_KEY);
-            document.getElementById('api-key-input').value = '';
+            const provider = document.getElementById('api-provider-select').value;
+            if (provider === 'claude') {
+                localStorage.removeItem(STORAGE_KEYS.CLAUDE_KEY);
+                document.getElementById('claude-key-input').value = '';
+            } else {
+                localStorage.removeItem(STORAGE_KEYS.API_KEY);
+                document.getElementById('api-key-input').value = '';
+            }
             updateApiKeyStatusBadge();
             const statusBox = document.getElementById('api-test-status');
             statusBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600';
@@ -67,8 +115,7 @@
         }
 
         async function testApiConnection() {
-            const key = document.getElementById('api-key-input').value.trim();
-            const model = document.getElementById('api-model-select').value;
+            const provider = document.getElementById('api-provider-select').value;
             const statusBox = document.getElementById('api-test-status');
             const btn = document.getElementById('btn-test-api');
 
@@ -78,6 +125,31 @@
             btn.disabled = true;
 
             try {
+                let model;
+                if (provider === 'claude') {
+                    const key = document.getElementById('claude-key-input').value.trim();
+                    model = document.getElementById('claude-model-select').value;
+                    if (!key) throw new Error('Inserisci la chiave API Anthropic.');
+                    const res = await fetch('https://api.anthropic.com/v1/messages', {
+                        method: 'POST',
+                        headers: {
+                            'content-type': 'application/json',
+                            'x-api-key': key,
+                            'anthropic-version': '2023-06-01',
+                            'anthropic-dangerous-direct-browser-access': 'true'
+                        },
+                        body: JSON.stringify({ model: model, max_tokens: 16, messages: [{ role: 'user', content: 'Rispondi solo: OK' }] })
+                    });
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || ('Errore HTTP ' + res.status));
+                    }
+                    statusBox.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    statusBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>Connessione riuscita con <strong>${model}</strong>! Ricorda di cliccare Salva.`;
+                    return;
+                }
+                const key = document.getElementById('api-key-input').value.trim();
+                model = document.getElementById('api-model-select').value;
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
                 const res = await fetch(apiUrl, {
                     method: 'POST',
@@ -102,7 +174,110 @@
         // (modello non disponibile per quella chiave/versione API).
         const GEMINI_MODEL_FALLBACKS = ['gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash'];
 
-        async function callGeminiWithBackoff(payload, maxRetries = 3) {
+        // Punto d'ingresso unico: instrada verso Gemini o Claude in base al
+        // provider scelto, ma restituisce SEMPRE un risultato in formato Gemini
+        // ({candidates:[{content:{parts:[{text}]}}]}) così i chiamanti non cambiano.
+        async function callAI(payload, maxRetries = 4) {
+            if (getStoredApiProvider() === 'claude') return await callClaude(payload, maxRetries);
+            return await callGeminiWithBackoff(payload, maxRetries);
+        }
+
+        // Converte lo schema in stile Gemini (tipi MAIUSCOLI) in JSON Schema
+        // standard (tipi minuscoli) per lo strumento di Claude.
+        function geminiSchemaToJsonSchema(node) {
+            if (!node || typeof node !== 'object') return node;
+            const out = {};
+            if (node.type) out.type = String(node.type).toLowerCase();
+            if (node.description) out.description = node.description;
+            if (node.enum) out.enum = node.enum.slice();
+            if (node.properties) {
+                out.properties = {};
+                for (const k in node.properties) out.properties[k] = geminiSchemaToJsonSchema(node.properties[k]);
+            }
+            if (node.items) out.items = geminiSchemaToJsonSchema(node.items);
+            if (node.required) out.required = node.required.slice();
+            return out;
+        }
+
+        async function callClaude(payload, maxRetries = 4) {
+            const apiKey = getStoredClaudeKey();
+            const model = getStoredClaudeModel();
+            if (!apiKey) { const e = new Error('API_KEY_ERROR'); e.code = 'API_KEY_ERROR'; throw e; }
+
+            // Traduce il payload (stile Gemini) in una richiesta Anthropic.
+            const system = (payload.systemInstruction?.parts || []).map(p => p.text).filter(Boolean).join('\n');
+            const srcParts = payload.contents?.[0]?.parts || [];
+            const content = srcParts.map(p => {
+                if (p.text) return { type: 'text', text: p.text };
+                if (p.inlineData) return { type: 'image', source: { type: 'base64', media_type: p.inlineData.mimeType, data: p.inlineData.data } };
+                return null;
+            }).filter(Boolean);
+
+            const schema = payload.generationConfig?.responseSchema;
+            const body = {
+                model: model,
+                max_tokens: 4096,
+                messages: [{ role: 'user', content: content }]
+            };
+            if (system) body.system = system;
+            if (schema) {
+                body.tools = [{ name: 'fornisci_risultato', description: 'Restituisci il risultato richiesto nel formato indicato.', input_schema: geminiSchemaToJsonSchema(schema) }];
+                body.tool_choice = { type: 'tool', name: 'fornisci_risultato' };
+            }
+
+            let delay = 1500;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch('https://api.anthropic.com/v1/messages', {
+                        method: 'POST',
+                        headers: {
+                            'content-type': 'application/json',
+                            'x-api-key': apiKey,
+                            'anthropic-version': '2023-06-01',
+                            'anthropic-dangerous-direct-browser-access': 'true'
+                        },
+                        body: JSON.stringify(body)
+                    });
+                    if (res.status === 401 || res.status === 403) {
+                        const e = new Error('API_KEY_ERROR'); e.code = 'API_KEY_ERROR'; throw e;
+                    }
+                    if (res.status === 404) {
+                        const e = new Error('Il modello Claude selezionato non è disponibile per la tua chiave (404). Scegli un altro modello nelle Impostazioni.');
+                        e.code = 'MODEL_ERROR'; throw e;
+                    }
+                    if (!res.ok) {
+                        if (attempt < maxRetries && (res.status === 429 || res.status >= 500)) {
+                            await new Promise(r => setTimeout(r, delay)); delay *= 2; continue;
+                        }
+                        const ej = await res.json().catch(() => ({}));
+                        const sc = res.status;
+                        let msg = ej?.error?.message;
+                        if (!msg) {
+                            if (sc === 529 || sc >= 500) msg = 'Servizio AI temporaneamente non disponibile (' + sc + '). Riprova tra poco.';
+                            else if (sc === 429) msg = 'Limite di richieste raggiunto (429). Attendi e riprova.';
+                            else msg = 'Errore API (' + sc + ')';
+                        }
+                        throw new Error(msg);
+                    }
+                    const data = await res.json();
+                    const blocks = data.content || [];
+                    const tool = blocks.find(b => b.type === 'tool_use');
+                    let text;
+                    if (tool && tool.input !== undefined) {
+                        text = JSON.stringify(tool.input);
+                    } else {
+                        text = blocks.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+                    }
+                    return { candidates: [{ content: { parts: [{ text: text }] }, finishReason: data.stop_reason || 'stop' }] };
+                } catch (err) {
+                    if (err.code === 'API_KEY_ERROR' || err.code === 'MODEL_ERROR') throw err;
+                    if (attempt < maxRetries) { await new Promise(r => setTimeout(r, delay)); delay *= 2; continue; }
+                    throw err;
+                }
+            }
+        }
+
+        async function callGeminiWithBackoff(payload, maxRetries = 4) {
             const apiKey = getStoredApiKey();
             const chosen = getStoredApiModel();
             const models = [chosen, ...GEMINI_MODEL_FALLBACKS.filter(m => m !== chosen)];
@@ -112,7 +287,7 @@
             for (let mi = 0; mi < models.length; mi++) {
                 const model = models[mi];
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-                let delay = 1000;
+                let delay = 1500;
                 let tryNextModel = false;
 
                 for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -139,7 +314,13 @@
                                 delay *= 2;
                                 continue;
                             }
-                            throw new Error(`Errore API (${res.status})`);
+                            const sc = res.status;
+                            let msg;
+                            if (sc === 503) msg = 'I server dell\'AI sono sovraccarichi in questo momento (503). Riprova tra qualche minuto.';
+                            else if (sc === 429) msg = 'Troppe richieste o limite gratuito raggiunto (429). Attendi qualche minuto e riprova.';
+                            else if (sc >= 500) msg = 'Servizio AI temporaneamente non disponibile (' + sc + '). Riprova tra poco.';
+                            else msg = 'Errore API (' + sc + ')';
+                            throw new Error(msg);
                         }
                         const json = await res.json();
                         // Se ha funzionato un modello diverso da quello salvato, aggiornalo.
@@ -275,7 +456,7 @@ ${customPrompt ? `\nRICHIESTA SPECIALE DELL'UTENTE:\n${customPrompt}` : ''}`;
             document.getElementById('btn-generate-recipe').disabled = true;
 
             try {
-                const result = await callGeminiWithBackoff(payload);
+                const result = await callAI(payload);
                 const cand = result?.candidates?.[0];
                 const text = cand?.content?.parts?.[0]?.text;
                 if (!text) {

@@ -7,7 +7,10 @@
             MENU: 'frigosmart_v2_menu',
             SAVED_RECIPES: 'frigosmart_v2_saved_recipes',
             API_KEY: 'frigosmart_gemini_api_key',
-            API_MODEL: 'frigosmart_gemini_model'
+            API_MODEL: 'frigosmart_gemini_model',
+            API_PROVIDER: 'frigosmart_ai_provider',
+            CLAUDE_KEY: 'frigosmart_claude_api_key',
+            CLAUDE_MODEL: 'frigosmart_claude_model'
         };
 
         const DAYS_OF_WEEK = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
