@@ -276,10 +276,17 @@ ${customPrompt ? `\nRICHIESTA SPECIALE DELL'UTENTE:\n${customPrompt}` : ''}`;
 
             try {
                 const result = await callGeminiWithBackoff(payload);
-                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!text) throw new Error('Risposta vuota.');
+                const cand = result?.candidates?.[0];
+                const text = cand?.content?.parts?.[0]?.text;
+                if (!text) {
+                    const reason = cand?.finishReason || result?.promptFeedback?.blockReason || '';
+                    throw new Error('Risposta AI vuota' + (reason ? ' (' + reason + ')' : '') + '. Riprova, riduci i filtri o cambia modello nelle Impostazioni.');
+                }
 
-                const recipe = normalizeRecipe({ ...JSON.parse(text), mode: cookingMode, mealType: selectedMealType });
+                let parsed;
+                try { parsed = JSON.parse(text); }
+                catch (e) { throw new Error('La risposta dell\'AI non è in formato leggibile. Riprova.'); }
+                const recipe = normalizeRecipe({ ...parsed, mode: cookingMode, mealType: selectedMealType });
                 if (!recipe) throw new Error('La risposta dell\'AI non contiene una ricetta valida. Riprova.');
 
                 currentGeneratedRecipe = recipe;
@@ -295,7 +302,7 @@ ${customPrompt ? `\nRICHIESTA SPECIALE DELL'UTENTE:\n${customPrompt}` : ''}`;
                     showToast(err.message, 'error');
                     openApiSettingsModal();
                 } else {
-                    showToast('Errore nella generazione della ricetta. Riprova tra poco.', 'error');
+                    showToast((err && err.message) ? ('Errore: ' + err.message) : 'Errore nella generazione della ricetta. Riprova tra poco.', 'error');
                 }
                 document.getElementById('recipe-empty-state').classList.remove('hidden');
             } finally {
