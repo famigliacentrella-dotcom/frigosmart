@@ -106,6 +106,9 @@
                 if (err && err.code === 'API_KEY_ERROR') {
                     showToast('Chiave API mancante o non valida. Inseriscila nelle Impostazioni.', 'error');
                     openApiSettingsModal();
+                } else if (err && err.code === 'MODEL_ERROR') {
+                    showToast(err.message, 'error');
+                    openApiSettingsModal();
                 } else {
                     showToast((err && err.message) || 'Errore nella scansione. Riprova.', 'error');
                 }
