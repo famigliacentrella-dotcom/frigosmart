@@ -188,19 +188,13 @@
 
             if (!fsUser) {
                 body.innerHTML = `
-                    <p>Accedi per sincronizzare il frigo tra più dispositivi.</p>
+                    <p>Accedi con la tua email per sincronizzare il frigo tra più dispositivi. Ricevi un link di accesso, <strong>senza password</strong>.</p>
                     <input id="fs-email" type="email" inputmode="email" placeholder="latua@email.it"
                         class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
-                    <input id="fs-password" type="password" placeholder="Password"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
-                    <button type="button" onclick="fsHandleSignIn()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Accedi
+                    <button type="button" onclick="fsHandleLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i>Inviami il link di accesso
                     </button>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="fsHandleSignUp()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-user-plus mr-1"></i>Crea account</button>
-                        <button type="button" onclick="fsHandleLogin()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-paper-plane mr-1"></i>Link via email</button>
-                    </div>
-                    <p class="text-xs text-slate-400">Account creato col link e senza password? Entra con "Link via email", poi imposta una password da dentro.</p>`;
+                    <p class="text-xs text-slate-400">Apri il link ricevuto via mail sullo stesso dispositivo: entrerai senza inserire nessuna password.</p>`;
             } else if (!fsHouseholdId) {
                 body.innerHTML = `
                     <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
@@ -229,13 +223,7 @@
                             <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Entra</button>
                         </div>
                     </div>
-                    <div class="pt-2 border-t border-slate-100">
-                        <p class="text-xs text-slate-500 mb-1"><i class="fa-solid fa-key mr-1 text-indigo-500"></i>Imposta/cambia la password per accedere senza email:</p>
-                        <div class="flex gap-2">
-                            <input id="fs-newpass" type="password" placeholder="Nuova password (min 6)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
-                            <button type="button" onclick="fsHandleSetPassword()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Salva</button>
-                        </div>
-                    </div>`;
+`;
             }
         }
 
