@@ -102,7 +102,7 @@
         // (modello non disponibile per quella chiave/versione API).
         const GEMINI_MODEL_FALLBACKS = ['gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash'];
 
-        async function callGeminiWithBackoff(payload, maxRetries = 3) {
+        async function callGeminiWithBackoff(payload, maxRetries = 4) {
             const apiKey = getStoredApiKey();
             const chosen = getStoredApiModel();
             const models = [chosen, ...GEMINI_MODEL_FALLBACKS.filter(m => m !== chosen)];
@@ -112,7 +112,7 @@
             for (let mi = 0; mi < models.length; mi++) {
                 const model = models[mi];
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-                let delay = 1000;
+                let delay = 1500;
                 let tryNextModel = false;
 
                 for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -139,7 +139,13 @@
                                 delay *= 2;
                                 continue;
                             }
-                            throw new Error(`Errore API (${res.status})`);
+                            const sc = res.status;
+                            let msg;
+                            if (sc === 503) msg = 'I server dell\'AI sono sovraccarichi in questo momento (503). Riprova tra qualche minuto.';
+                            else if (sc === 429) msg = 'Troppe richieste o limite gratuito raggiunto (429). Attendi qualche minuto e riprova.';
+                            else if (sc >= 500) msg = 'Servizio AI temporaneamente non disponibile (' + sc + '). Riprova tra poco.';
+                            else msg = 'Errore API (' + sc + ')';
+                            throw new Error(msg);
                         }
                         const json = await res.json();
                         // Se ha funzionato un modello diverso da quello salvato, aggiornalo.
