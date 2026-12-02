@@ -495,5 +495,271 @@
                     _M('Togli la farfalla e frulla aumentando gradualmente la velocità, fino a una crema liscia.', 'Frullare', '1 min', 'No calore', 'Vel. 8', false, ''),
                     _M('Assaggia, aggiusta di sale e servi con un filo d\'olio a crudo.', '', '', '', '', false, '')
                 ]
+            },
+            // ------------------------------ APERITIVO ------------------------------
+            {
+                id: 'lib_bruschette_pomodoro', mode: 'Tradizionale', pasti: ['Aperitivo'],
+                titolo: 'Bruschette pomodoro e basilico', descrizione: 'Il classico aperitivo estivo, fresco e veloce.',
+                tempoMinuti: 15, difficolta: 'Facile', porzioni: 4, tags: ['vegetariano'],
+                ingredienti: [
+                    { nome: 'Pane', quantita: 8, unita: 'pz' }, { nome: 'Pomodori', quantita: 400, unita: 'g' },
+                    { nome: 'Aglio', quantita: 1, unita: 'pz' }, { nome: 'Olio', quantita: 30, unita: 'ml' },
+                    { nome: 'Basilico', quantita: 10, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Taglia i pomodori a cubetti e condiscili con olio, sale e basilico spezzettato. Lasciali insaporire 10 minuti.'),
+                    _T('Tosta le fette di pane.'),
+                    _T('Strofina ogni fetta con uno spicchio d\'aglio.'),
+                    _T('Distribuisci i pomodori sul pane e servi subito con un filo d\'olio.')
+                ]
+            },
+            {
+                id: 'lib_hummus', mode: 'Tradizionale', pasti: ['Aperitivo'],
+                titolo: 'Hummus di ceci', descrizione: 'Crema di ceci da servire con verdure o pane.',
+                tempoMinuti: 15, difficolta: 'Facile', porzioni: 4, tags: ['vegetariano', 'senzaGlutine', 'senzaLattosio', 'leggero'],
+                ingredienti: [
+                    { nome: 'Ceci', quantita: 250, unita: 'g' }, { nome: 'Olio', quantita: 40, unita: 'ml' },
+                    { nome: 'Limone', quantita: 1, unita: 'pz' }, { nome: 'Aglio', quantita: 1, unita: 'pz' }
+                ],
+                procedimento: [
+                    _T('Usa ceci già cotti (o lessati e raffreddati). Tienine da parte qualcuno per decorare.'),
+                    _T('Frulla i ceci con olio, succo di limone, aglio, sale e un paio di cucchiai d\'acqua fino a una crema liscia.'),
+                    _T('Aggiusta di sale e densità aggiungendo acqua se serve.'),
+                    _T('Servi con un filo d\'olio e i ceci interi, accompagnando con verdure o pane.')
+                ]
+            },
+            {
+                id: 'lib_guacamole', mode: 'Tradizionale', pasti: ['Aperitivo'],
+                titolo: 'Guacamole', descrizione: 'Crema di avocado fresca per nachos e crostini.',
+                tempoMinuti: 10, difficolta: 'Facile', porzioni: 4, tags: ['vegetariano', 'senzaGlutine', 'senzaLattosio', 'leggero'],
+                ingredienti: [
+                    { nome: 'Avocado', quantita: 2, unita: 'pz' }, { nome: 'Limone', quantita: 1, unita: 'pz' },
+                    { nome: 'Cipolla', quantita: 0.5, unita: 'pz' }, { nome: 'Pomodori', quantita: 1, unita: 'pz' }
+                ],
+                procedimento: [
+                    _T('Schiaccia la polpa degli avocado con una forchetta.'),
+                    _T('Aggiungi subito il succo di limone (così non annerisce), sale e un pizzico di peperoncino a piacere.'),
+                    _T('Unisci cipolla e pomodoro tritati finemente.'),
+                    _T('Mescola e servi subito con nachos o verdure.')
+                ]
+            },
+            {
+                id: 'lib_pate_olive', mode: 'Tradizionale', pasti: ['Aperitivo'],
+                titolo: 'Paté di olive (tapenade)', descrizione: 'Crema saporita di olive per crostini.',
+                tempoMinuti: 10, difficolta: 'Facile', porzioni: 4, tags: ['senzaGlutine', 'senzaLattosio'],
+                ingredienti: [
+                    { nome: 'Olive', quantita: 200, unita: 'g' }, { nome: 'Acciughe', quantita: 2, unita: 'pz' },
+                    { nome: 'Capperi', quantita: 15, unita: 'g' }, { nome: 'Olio', quantita: 40, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Assicurati che le olive siano snocciolate.'),
+                    _T('Frulla olive, acciughe, capperi (dissalati) e olio fino a una crema grossolana.'),
+                    _T('Assaggia prima di salare: acciughe e capperi sono già sapidi.'),
+                    _T('Spalma su crostini di pane tostato.')
+                ]
+            },
+            {
+                id: 'lib_spiedini_caprese', mode: 'Tradizionale', pasti: ['Aperitivo'],
+                titolo: 'Spiedini caprese', descrizione: 'Mozzarella, pomodorini e basilico: colorati e freschi.',
+                tempoMinuti: 10, difficolta: 'Facile', porzioni: 4, tags: ['vegetariano', 'senzaGlutine'],
+                ingredienti: [
+                    { nome: 'Mozzarella', quantita: 250, unita: 'g' }, { nome: 'Pomodorini', quantita: 250, unita: 'g' },
+                    { nome: 'Basilico', quantita: 10, unita: 'g' }, { nome: 'Olio', quantita: 20, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Usa mozzarelline (bocconcini) o taglia la mozzarella a cubi. Scolala bene.'),
+                    _T('Infila su uno stuzzicadenti un pomodorino, una foglia di basilico e un cubo di mozzarella.'),
+                    _T('Disponi su un piatto e condisci con olio, sale e pepe poco prima di servire.')
+                ]
+            },
+            {
+                id: 'lib_mcs_hummus', mode: 'MCS', pasti: ['Aperitivo'],
+                titolo: 'Hummus di ceci (MCS)', descrizione: 'Hummus frullato liscio nel boccale.' + _MCS_NOTE,
+                tempoMinuti: 10, difficolta: 'Facile', porzioni: 4, tags: ['vegetariano', 'senzaGlutine', 'senzaLattosio', 'leggero'],
+                ingredienti: [
+                    { nome: 'Ceci', quantita: 250, unita: 'g' }, { nome: 'Olio', quantita: 40, unita: 'ml' },
+                    { nome: 'Limone', quantita: 1, unita: 'pz' }, { nome: 'Aglio', quantita: 1, unita: 'pz' }
+                ],
+                procedimento: [
+                    _M('Metti nel boccale i ceci cotti e scolati, l\'olio, il succo di limone, l\'aglio, sale e 3 cucchiai d\'acqua.', '', '', '', '', false, ''),
+                    _M('Frulla aumentando gradualmente la velocità, fermandoti a raccogliere con la spatola, fino a una crema liscia.', 'Frullare', '1 min', 'No calore', 'Vel. 8', false, ''),
+                    _M('Assaggia, aggiusta di sale e densità con poca acqua. Servi con un filo d\'olio.', '', '', '', '', false, '')
+                ]
+            },
+            // -------------------------------- BRUNCH -------------------------------
+            {
+                id: 'lib_french_toast', mode: 'Tradizionale', pasti: ['Brunch', 'Colazione'],
+                titolo: 'French toast', descrizione: 'Pane dorato in uovo e latte, dolce e goloso.',
+                tempoMinuti: 15, difficolta: 'Facile', porzioni: 2, tags: ['vegetariano'],
+                ingredienti: [
+                    { nome: 'Pane', quantita: 4, unita: 'pz' }, { nome: 'Uova', quantita: 2, unita: 'pz' },
+                    { nome: 'Latte', quantita: 120, unita: 'ml' }, { nome: 'Zucchero', quantita: 20, unita: 'g' },
+                    { nome: 'Burro', quantita: 15, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Sbatti uova, latte e zucchero (con un pizzico di cannella, se ti piace).'),
+                    _T('Immergi le fette di pane nel composto per qualche secondo per lato.'),
+                    _T('Sciogli il burro in padella e cuoci le fette 2-3 minuti per lato, finché sono dorate.'),
+                    _T('Servi con zucchero a velo, miele, frutta o marmellata.')
+                ]
+            },
+            {
+                id: 'lib_avocado_toast', mode: 'Tradizionale', pasti: ['Brunch'],
+                titolo: 'Avocado toast con uovo', descrizione: 'Pane tostato, crema di avocado e uovo in camicia.',
+                tempoMinuti: 15, difficolta: 'Media', porzioni: 2, tags: ['vegetariano'],
+                ingredienti: [
+                    { nome: 'Pane', quantita: 2, unita: 'pz' }, { nome: 'Avocado', quantita: 1, unita: 'pz' },
+                    { nome: 'Uova', quantita: 2, unita: 'pz' }, { nome: 'Limone', quantita: 0.5, unita: 'pz' }
+                ],
+                procedimento: [
+                    _T('Schiaccia l\'avocado con succo di limone, sale e pepe.'),
+                    _T('Tosta il pane e spalma la crema di avocado.'),
+                    _T('Cuoci le uova in camicia: in acqua che sobbolle con un goccio di aceto, versa l\'uovo e cuoci 3 minuti.'),
+                    _T('Adagia un uovo su ogni toast, sala e servi subito.')
+                ]
+            },
+            {
+                id: 'lib_quiche_pancetta', mode: 'Tradizionale', pasti: ['Brunch', 'Pranzo'],
+                titolo: 'Quiche con pancetta', descrizione: 'Torta salata con uova, pancetta e formaggio.',
+                tempoMinuti: 55, difficolta: 'Media', porzioni: 6, tags: [],
+                ingredienti: [
+                    { nome: 'Pasta brise', quantita: 1, unita: 'pz' }, { nome: 'Uova', quantita: 3, unita: 'pz' },
+                    { nome: 'Pancetta', quantita: 120, unita: 'g' }, { nome: 'Latte', quantita: 150, unita: 'ml' },
+                    { nome: 'Parmigiano', quantita: 50, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Preriscalda il forno a 190°C. Stendi la pasta brisè in uno stampo e bucherellala con una forchetta.'),
+                    _T('Rosola la pancetta a dadini in padella finché è croccante.'),
+                    _T('Sbatti le uova con latte, parmigiano, sale e pepe; unisci la pancetta.'),
+                    _T('Versa il composto sulla base e cuoci 30-35 minuti, finché è dorato. Servi tiepido.')
+                ]
+            },
+            {
+                id: 'lib_omelette_formaggio', mode: 'Tradizionale', pasti: ['Brunch', 'Cena'],
+                titolo: 'Omelette al formaggio', descrizione: 'Soffice e veloce, con cuore filante.',
+                tempoMinuti: 10, difficolta: 'Facile', porzioni: 1, tags: ['vegetariano', 'senzaGlutine'],
+                ingredienti: [
+                    { nome: 'Uova', quantita: 3, unita: 'pz' }, { nome: 'Formaggio', quantita: 50, unita: 'g' },
+                    { nome: 'Burro', quantita: 10, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Sbatti le uova con sale e pepe.'),
+                    _T('Sciogli il burro in una padella antiaderente a fuoco medio.'),
+                    _T('Versa le uova e, quando iniziano a rapprendersi, distribuisci il formaggio al centro.'),
+                    _T('Piega l\'omelette a metà, cuoci ancora 1 minuto e servi.')
+                ]
+            },
+            {
+                id: 'lib_yogurt_bowl', mode: 'Tradizionale', pasti: ['Brunch', 'Colazione'],
+                titolo: 'Yogurt bowl con frutta e cereali', descrizione: 'Colazione sana da comporre in 5 minuti.',
+                tempoMinuti: 5, difficolta: 'Facile', porzioni: 1, tags: ['vegetariano'],
+                ingredienti: [
+                    { nome: 'Yogurt', quantita: 200, unita: 'g' }, { nome: 'Fiocchi di avena', quantita: 40, unita: 'g' },
+                    { nome: 'Frutta', quantita: 100, unita: 'g' }, { nome: 'Miele', quantita: 15, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Versa lo yogurt in una ciotola.'),
+                    _T('Aggiungi i fiocchi d\'avena e la frutta a pezzi.'),
+                    _T('Completa con un filo di miele e, a piacere, semi o frutta secca.')
+                ]
+            },
+            // --------------------------------- FESTA -------------------------------
+            {
+                id: 'lib_lasagne', mode: 'Tradizionale', pasti: ['Festa', 'Pranzo'],
+                titolo: 'Lasagne al forno', descrizione: 'Il piatto delle feste: ragù, besciamella e parmigiano.',
+                tempoMinuti: 90, difficolta: 'Media', porzioni: 6, tags: [],
+                ingredienti: [
+                    { nome: 'Sfoglia', quantita: 250, unita: 'g' }, { nome: 'Carne macinata', quantita: 400, unita: 'g' },
+                    { nome: 'Pelati', quantita: 700, unita: 'g' }, { nome: 'Latte', quantita: 500, unita: 'ml' },
+                    { nome: 'Farina', quantita: 50, unita: 'g' }, { nome: 'Burro', quantita: 50, unita: 'g' },
+                    { nome: 'Parmigiano', quantita: 100, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Ragù: rosola la carne con un filo d\'olio, aggiungi i pelati, sala e cuoci a fuoco basso 40 minuti.'),
+                    _T('Besciamella: sciogli il burro, unisci la farina, poi il latte caldo mescolando; cuoci finché si addensa, sala e aggiungi noce moscata.'),
+                    _T('In una teglia alterna strati di sfoglia, ragù, besciamella e parmigiano.'),
+                    _T('Termina con besciamella e parmigiano. Cuoci a 180°C per 30-35 minuti. Fai riposare 10 minuti prima di servire.')
+                ]
+            },
+            {
+                id: 'lib_parmigiana', mode: 'Tradizionale', pasti: ['Festa', 'Pranzo', 'Cena'],
+                titolo: 'Parmigiana di melanzane', descrizione: 'Melanzane, pomodoro e mozzarella al forno.',
+                tempoMinuti: 75, difficolta: 'Media', porzioni: 6, tags: ['vegetariano', 'senzaGlutine'],
+                ingredienti: [
+                    { nome: 'Melanzane', quantita: 800, unita: 'g' }, { nome: 'Pelati', quantita: 500, unita: 'g' },
+                    { nome: 'Mozzarella', quantita: 250, unita: 'g' }, { nome: 'Parmigiano', quantita: 80, unita: 'g' },
+                    { nome: 'Olio', quantita: 40, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Taglia le melanzane a fette, salale e lasciale spurgare 30 minuti. Asciugale e grigliale (o cuocile in forno con poco olio).'),
+                    _T('Prepara un sugo con i pelati e l\'olio, cuocendo 15 minuti con sale e basilico.'),
+                    _T('In una teglia alterna melanzane, sugo, mozzarella a cubetti e parmigiano.'),
+                    _T('Cuoci a 180°C per 30 minuti. Lascia riposare 10 minuti prima di servire.')
+                ]
+            },
+            {
+                id: 'lib_tiramisu', mode: 'Tradizionale', pasti: ['Festa', 'Spuntino/Dolce'],
+                titolo: 'Tiramisù', descrizione: 'Il dolce al cucchiaio più amato, da preparare in anticipo.',
+                tempoMinuti: 30, difficolta: 'Media', porzioni: 8, tags: ['vegetariano'],
+                ingredienti: [
+                    { nome: 'Savoiardi', quantita: 300, unita: 'g' }, { nome: 'Mascarpone', quantita: 500, unita: 'g' },
+                    { nome: 'Uova', quantita: 4, unita: 'pz' }, { nome: 'Zucchero', quantita: 100, unita: 'g' },
+                    { nome: 'Caffè', quantita: 300, unita: 'ml' }, { nome: 'Cacao', quantita: 20, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Prepara il caffè e lascialo raffreddare. Separa tuorli e albumi.'),
+                    _T('Monta i tuorli con lo zucchero, poi unisci il mascarpone fino a una crema liscia.'),
+                    _T('Monta gli albumi a neve ferma e incorporali delicatamente dal basso verso l\'alto.'),
+                    _T('Inzuppa velocemente i savoiardi nel caffè e alterna strati di biscotti e crema.'),
+                    _T('Termina con la crema, spolvera di cacao e lascia in frigo almeno 4 ore, meglio una notte.')
+                ]
+            },
+            {
+                id: 'lib_polpette_sugo', mode: 'Tradizionale', pasti: ['Festa', 'Pranzo', 'Cena'],
+                titolo: 'Polpette al sugo', descrizione: 'Morbide polpette nel pomodoro, piacciono a tutti.',
+                tempoMinuti: 50, difficolta: 'Facile', porzioni: 4, tags: [],
+                ingredienti: [
+                    { nome: 'Carne macinata', quantita: 500, unita: 'g' }, { nome: 'Pane', quantita: 50, unita: 'g' },
+                    { nome: 'Uova', quantita: 1, unita: 'pz' }, { nome: 'Parmigiano', quantita: 40, unita: 'g' },
+                    { nome: 'Pelati', quantita: 500, unita: 'g' }, { nome: 'Olio', quantita: 20, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Ammolla il pane nel latte o acqua e strizzalo. Impastalo con carne, uovo, parmigiano, sale e pepe.'),
+                    _T('Forma delle polpette con le mani umide.'),
+                    _T('Rosolale nell\'olio per qualche minuto, girandole.'),
+                    _T('Aggiungi i pelati, un po\' d\'acqua e sale; cuoci coperto a fuoco basso per 25-30 minuti.')
+                ]
+            },
+            {
+                id: 'lib_insalata_riso', mode: 'Tradizionale', pasti: ['Festa', 'Pranzo'],
+                titolo: 'Insalata di riso', descrizione: 'Il piatto freddo delle feste estive, da preparare prima.',
+                tempoMinuti: 30, difficolta: 'Facile', porzioni: 4, tags: ['senzaLattosio'],
+                ingredienti: [
+                    { nome: 'Riso', quantita: 300, unita: 'g' }, { nome: 'Tonno', quantita: 160, unita: 'g' },
+                    { nome: 'Olive', quantita: 60, unita: 'g' }, { nome: 'Pomodorini', quantita: 150, unita: 'g' },
+                    { nome: 'Mais', quantita: 100, unita: 'g' }
+                ],
+                procedimento: [
+                    _T('Lessa il riso in acqua salata, scolalo al dente e raffreddalo sotto acqua fredda.'),
+                    _T('Taglia i pomodorini e sgocciola tonno, olive e mais.'),
+                    _T('Unisci tutto al riso e condisci con olio, sale e un goccio di aceto o limone.'),
+                    _T('Mescola e lascia in frigo almeno 1 ora prima di servire.')
+                ]
+            },
+            {
+                id: 'lib_pasta_al_forno', mode: 'Tradizionale', pasti: ['Festa', 'Pranzo'],
+                titolo: 'Pasta al forno', descrizione: 'Pasta filante e dorata, ottima per tanti ospiti.',
+                tempoMinuti: 60, difficolta: 'Facile', porzioni: 6, tags: [],
+                ingredienti: [
+                    { nome: 'Pasta', quantita: 500, unita: 'g' }, { nome: 'Pelati', quantita: 700, unita: 'g' },
+                    { nome: 'Mozzarella', quantita: 250, unita: 'g' }, { nome: 'Parmigiano', quantita: 80, unita: 'g' },
+                    { nome: 'Olio', quantita: 30, unita: 'ml' }
+                ],
+                procedimento: [
+                    _T('Prepara un sugo con pelati e olio, cuocendo 15 minuti con sale e basilico.'),
+                    _T('Lessa la pasta molto al dente (2 minuti in meno) e scolala.'),
+                    _T('Condiscila con il sugo, metà del parmigiano e la mozzarella a cubetti.'),
+                    _T('Versa in una teglia, spolvera con il parmigiano rimasto e cuoci a 200°C per 20 minuti, finché è dorata.')
+                ]
             }
         ];
