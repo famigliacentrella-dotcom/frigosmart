@@ -34,6 +34,28 @@
             if (error) throw error;
         }
 
+        async function fsSignInPassword(email, password) {
+            const c = fsSupabase();
+            if (!c) throw new Error('Supabase non configurato.');
+            const { error } = await c.auth.signInWithPassword({ email: email, password: password });
+            if (error) throw error;
+        }
+
+        async function fsSignUpPassword(email, password) {
+            const c = fsSupabase();
+            if (!c) throw new Error('Supabase non configurato.');
+            const { data, error } = await c.auth.signUp({ email: email, password: password });
+            if (error) throw error;
+            return data;
+        }
+
+        async function fsSetPassword(password) {
+            const c = fsSupabase();
+            if (!c) throw new Error('Supabase non configurato.');
+            const { error } = await c.auth.updateUser({ password: password });
+            if (error) throw error;
+        }
+
         async function fsSignOut() {
             const c = fsSupabase();
             if (c) await c.auth.signOut();
@@ -166,13 +188,19 @@
 
             if (!fsUser) {
                 body.innerHTML = `
-                    <p>Accedi con la tua email per sincronizzare il frigo tra più dispositivi. Riceverai un link di accesso (nessuna password).</p>
+                    <p>Accedi per sincronizzare il frigo tra più dispositivi.</p>
                     <input id="fs-email" type="email" inputmode="email" placeholder="latua@email.it"
                         class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
-                    <button type="button" onclick="fsHandleLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                        <i class="fa-solid fa-paper-plane mr-1.5"></i>Inviami il link di accesso
+                    <input id="fs-password" type="password" placeholder="Password"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                    <button type="button" onclick="fsHandleSignIn()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Accedi
                     </button>
-                    <p class="text-xs text-slate-400">La sincronizzazione dei dati arriverà nella fase successiva: per ora l'app continua a salvare in locale.</p>`;
+                    <div class="flex gap-2">
+                        <button type="button" onclick="fsHandleSignUp()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-user-plus mr-1"></i>Crea account</button>
+                        <button type="button" onclick="fsHandleLogin()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-paper-plane mr-1"></i>Link via email</button>
+                    </div>
+                    <p class="text-xs text-slate-400">Account creato col link e senza password? Entra con "Link via email", poi imposta una password da dentro.</p>`;
             } else if (!fsHouseholdId) {
                 body.innerHTML = `
                     <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
@@ -200,6 +228,13 @@
                             <input id="fs-code" type="text" placeholder="CODICE" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 uppercase">
                             <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Entra</button>
                         </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100">
+                        <p class="text-xs text-slate-500 mb-1"><i class="fa-solid fa-key mr-1 text-indigo-500"></i>Imposta/cambia la password per accedere senza email:</p>
+                        <div class="flex gap-2">
+                            <input id="fs-newpass" type="password" placeholder="Nuova password (min 6)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                            <button type="button" onclick="fsHandleSetPassword()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Salva</button>
+                        </div>
                     </div>`;
             }
         }
@@ -213,6 +248,58 @@
                 fsAccountStatus('Link inviato! Controlla la posta e apri il link da questo dispositivo.', 'ok');
             } catch (err) {
                 fsAccountStatus('Errore: ' + (err.message || err), 'error');
+            }
+        }
+
+        async function fsHandleSignIn() {
+            const email = (document.getElementById('fs-email')?.value || '').trim();
+            const password = document.getElementById('fs-password')?.value || '';
+            if (!email || !password) { fsAccountStatus('Inserisci email e password.', 'error'); return; }
+            try {
+                fsAccountStatus('Accesso in corso...', 'info');
+                await fsSignInPassword(email, password);
+            } catch (err) {
+                const m = (err && err.message || '') + '';
+                if (/invalid login credentials/i.test(m)) {
+                    fsAccountStatus('Email o password errate. Se l\'account è nato col link email, entra con "Link via email" e poi imposta una password.', 'error');
+                } else {
+                    fsAccountStatus('Errore: ' + m, 'error');
+                }
+            }
+        }
+
+        async function fsHandleSignUp() {
+            const email = (document.getElementById('fs-email')?.value || '').trim();
+            const password = document.getElementById('fs-password')?.value || '';
+            if (!email || !password) { fsAccountStatus('Inserisci email e password.', 'error'); return; }
+            if (password.length < 6) { fsAccountStatus('La password deve avere almeno 6 caratteri.', 'error'); return; }
+            try {
+                fsAccountStatus('Creazione account in corso...', 'info');
+                const data = await fsSignUpPassword(email, password);
+                if (data && data.session) {
+                    fsAccountStatus('Account creato!', 'ok');
+                } else {
+                    fsAccountStatus('Account creato. Se richiesto, conferma dall\'email ricevuta, poi accedi.', 'ok');
+                }
+            } catch (err) {
+                const m = (err && err.message || '') + '';
+                if (/already registered|already exists/i.test(m)) {
+                    fsAccountStatus('Questa email ha già un account: usa "Accedi" (o "Link via email" se non hai ancora una password).', 'error');
+                } else {
+                    fsAccountStatus('Errore: ' + m, 'error');
+                }
+            }
+        }
+
+        async function fsHandleSetPassword() {
+            const password = document.getElementById('fs-newpass')?.value || '';
+            if (password.length < 6) { fsAccountStatus('La password deve avere almeno 6 caratteri.', 'error'); return; }
+            try {
+                fsAccountStatus('Salvataggio password...', 'info');
+                await fsSetPassword(password);
+                fsAccountStatus('Password impostata! D\'ora in poi puoi accedere con email + password.', 'ok');
+            } catch (err) {
+                fsAccountStatus('Errore: ' + (err && err.message || err), 'error');
             }
         }
 
