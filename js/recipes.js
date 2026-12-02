@@ -43,8 +43,27 @@
                 }
             });
 
+            updateMealTypeCounts();
             renderLibraryMatches();
         }
+
+        // Mostra sui pulsanti categoria il numero di ricette presenti
+        function updateMealTypeCounts() {
+            if (typeof RECIPE_LIBRARY === 'undefined') return;
+            document.querySelectorAll('.meal-type-btn').forEach(btn => {
+                const meal = btn.dataset.meal;
+                if (!meal) return;
+                const n = RECIPE_LIBRARY.filter(r => r.pasti.includes(meal)).length;
+                let badge = btn.querySelector('.meal-count');
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'meal-count ml-1 text-[9px] font-bold opacity-60 align-top';
+                    btn.appendChild(badge);
+                }
+                badge.textContent = n;
+            });
+        }
+        window.addEventListener('DOMContentLoaded', updateMealTypeCounts);
 
         function renderRecipeIngredientSelectors() {
             const container = document.getElementById('recipe-main-ingredients');
