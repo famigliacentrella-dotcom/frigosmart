@@ -46,6 +46,12 @@
                 .sort((a, b) => b.s.score - a.s.score);
         }
 
+        let libraryShowAll = false;
+        function toggleLibraryShowAll() {
+            libraryShowAll = !libraryShowAll;
+            renderLibraryMatches();
+        }
+
         function renderLibraryMatches() {
             const box = document.getElementById('library-matches');
             if (!box) return;
@@ -55,7 +61,9 @@
                 box.innerHTML = `<p class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3">Nessuna ricetta pronta corrisponde a questa selezione. Prova a cambiare filtri o pasto, oppure usa l'AI.</p>`;
                 return;
             }
-            box.innerHTML = matches.slice(0, 6).map(({ r, s }) => `
+            const LIMIT = 24;
+            const shown = libraryShowAll ? matches : matches.slice(0, LIMIT);
+            box.innerHTML = shown.map(({ r, s }) => `
                 <button type="button" onclick="openLibraryRecipe('${r.id}')" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition-all">
                     <span class="block text-sm font-extrabold text-slate-800 leading-snug">${escapeHtml(r.titolo)}</span>
                     <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-[11px] text-slate-500">
@@ -64,7 +72,10 @@
                         ${s.expiring > 0 ? `<span class="font-bold text-amber-600"><i class="fa-solid fa-bolt mr-0.5"></i>usa ${s.expiring} in scadenza</span>` : ''}
                     </span>
                 </button>
-            `).join('');
+            `).join('') + (matches.length > LIMIT ? `
+                <button type="button" onclick="toggleLibraryShowAll()" class="w-full text-center py-2 mt-1 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition-all">
+                    ${libraryShowAll ? '<i class="fa-solid fa-chevron-up mr-1"></i>Mostra meno' : `<i class="fa-solid fa-chevron-down mr-1"></i>Mostra tutte le ${matches.length} ricette`}
+                </button>` : '');
         }
 
         function scaleLibraryQty(q, unit, factor) {
