@@ -17,6 +17,7 @@
         }
 
         function updateRecipeControlStyles() {
+            libraryShowAll = false;
             const btnTrad = document.getElementById('mode-btn-trad');
             const btnMcs = document.getElementById('mode-btn-mcs');
             if (cookingMode === 'MCS') {
