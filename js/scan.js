@@ -54,8 +54,8 @@
         async function scanHandwrittenRecipe(file) {
             if (!file) return;
             if (!file.type || !file.type.startsWith('image/')) { showToast('Seleziona un\'immagine (foto della ricetta).', 'error'); return; }
-            if (!getStoredApiKey()) {
-                showToast('Serve la chiave API di Gemini: inseriscila nelle Impostazioni.', 'error');
+            if (!getActiveApiKey()) {
+                showToast('Serve la chiave API: inseriscila nelle Impostazioni.', 'error');
                 openApiSettingsModal();
                 return;
             }
@@ -86,7 +86,7 @@
                     generationConfig: { responseMimeType: 'application/json', responseSchema: SCAN_RECIPE_SCHEMA }
                 };
 
-                const result = await callGeminiWithBackoff(payload);
+                const result = await callAI(payload);
                 const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (!text) throw new Error('Risposta vuota dall\'AI.');
 
