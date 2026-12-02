@@ -123,7 +123,7 @@
                 return true;
             });
 
-            filtered.sort((a, b) => (getDaysUntilExpiry(a.expiry) ?? 9999) - (getDaysUntilExpiry(b.expiry) ?? 9999));
+            filtered.sort((a, b) => a.name.localeCompare(b.name, 'it', { sensitivity: 'base' }));
 
             const grid = document.getElementById('inventory-grid');
             if (inventory.length === 0) {
