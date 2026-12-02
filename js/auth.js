@@ -11,12 +11,26 @@
         let fsHouseholdId = null;
 
         const HOUSEHOLD_KEY = 'frigosmart_household_id';
+        const KNOWN_EMAIL_KEY = 'frigosmart_known_email';
+
+        function fsRememberEmail(email) {
+            if (email) { try { localStorage.setItem(KNOWN_EMAIL_KEY, email); } catch (e) {} }
+        }
+        function fsKnownEmail() {
+            try { return localStorage.getItem(KNOWN_EMAIL_KEY) || ''; } catch (e) { return ''; }
+        }
 
         function fsSupabase() {
             if (sbClient) return sbClient;
             if (typeof supabase === 'undefined' || typeof SUPABASE_CONFIG === 'undefined') return null;
             try {
-                sbClient = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+                sbClient = supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey, {
+                    auth: {
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: true
+                    }
+                });
             } catch (err) {
                 console.warn('[FrigoSmart] Supabase non inizializzabile:', err);
                 sbClient = null;
@@ -187,14 +201,33 @@
             }
 
             if (!fsUser) {
-                body.innerHTML = `
-                    <p>Accedi con la tua email per sincronizzare il frigo tra più dispositivi. Ricevi un link di accesso, <strong>senza password</strong>.</p>
-                    <input id="fs-email" type="email" inputmode="email" placeholder="latua@email.it"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
-                    <button type="button" onclick="fsHandleLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                        <i class="fa-solid fa-paper-plane mr-1.5"></i>Inviami il link di accesso
-                    </button>
-                    <p class="text-xs text-slate-400">Apri il link ricevuto via mail sullo stesso dispositivo: entrerai senza inserire nessuna password.</p>`;
+                const known = fsKnownEmail();
+                if (known) {
+                    body.innerHTML = `
+                        <p>Bentornato! Accedi al tuo frigo sincronizzato con la tua email, <strong>senza password</strong>.</p>
+                        <input id="fs-email" type="email" inputmode="email" value="${escapeHtml(known)}"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                        <button type="button" onclick="fsHandleQuickEntra()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                            <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Entra
+                        </button>
+                        <div id="fs-code-wrap" class="hidden pt-1">
+                            <p class="text-xs text-slate-500 mb-1">Ti ho inviato una mail: apri il link <strong>oppure</strong> incolla qui il codice a 6 cifre.</p>
+                            <div class="flex gap-2">
+                                <input id="fs-otp" type="text" inputmode="numeric" placeholder="——————" maxlength="6" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 tracking-[0.4em] text-center">
+                                <button type="button" onclick="fsHandleVerifyCode()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Conferma</button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="fsUseAnotherEmail()" class="w-full py-1.5 text-xs text-slate-400 hover:text-slate-600">Usa un'altra email</button>`;
+                } else {
+                    body.innerHTML = `
+                        <p>Accedi con la tua email per sincronizzare il frigo tra più dispositivi. Ricevi un link di accesso, <strong>senza password</strong>.</p>
+                        <input id="fs-email" type="email" inputmode="email" placeholder="latua@email.it"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                        <button type="button" onclick="fsHandleLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                            <i class="fa-solid fa-paper-plane mr-1.5"></i>Inviami il link di accesso
+                        </button>
+                        <p class="text-xs text-slate-400">Apri il link ricevuto via mail sullo stesso dispositivo: entrerai senza inserire nessuna password. La prossima volta ti basterà l'email.</p>`;
+                }
             } else if (!fsHouseholdId) {
                 body.innerHTML = `
                     <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
@@ -237,6 +270,75 @@
             } catch (err) {
                 fsAccountStatus('Errore: ' + (err.message || err), 'error');
             }
+        }
+
+        // Applica una sessione valida senza ripassare dal link.
+        async function fsApplySession(session) {
+            if (!session?.user) return;
+            fsUser = session.user;
+            fsRememberEmail(fsUser.email);
+            try { await fsResolveHousehold(); } catch (e) { console.warn(e); }
+            if (typeof fsLoadSharedRecipes === 'function') { try { await fsLoadSharedRecipes(); } catch (e) { console.warn(e); } }
+            fsRenderAccount();
+            if (!fsHouseholdId) fsOpenAccount();
+        }
+
+        // Rientro rapido su un dispositivo già usato: se la sessione è ancora
+        // valida entra subito; altrimenti invia una conferma via email (una volta).
+        async function fsHandleQuickEntra() {
+            const email = (document.getElementById('fs-email')?.value || '').trim();
+            if (!email) { fsAccountStatus('Inserisci la tua email.', 'error'); return; }
+            fsRememberEmail(email);
+            const c = fsSupabase();
+            if (!c) { fsAccountStatus('Supabase non configurato.', 'error'); return; }
+            try {
+                fsAccountStatus('Accesso in corso...', 'info');
+                const { data } = await c.auth.getSession();
+                if (data?.session?.user) {
+                    await fsApplySession(data.session);
+                    fsAccountStatus('Bentornato!', 'ok');
+                    return;
+                }
+                // Nessuna sessione valida su questo dispositivo: serve una conferma.
+                await c.auth.signInWithOtp({
+                    email: email,
+                    options: {
+                        shouldCreateUser: false,
+                        emailRedirectTo: window.location.origin + window.location.pathname
+                    }
+                });
+                const wrap = document.getElementById('fs-code-wrap');
+                if (wrap) wrap.classList.remove('hidden');
+                fsAccountStatus('Ti ho inviato una mail: apri il link da questo dispositivo, oppure incolla qui sotto il codice a 6 cifre.', 'ok');
+            } catch (err) {
+                const m = (err && err.message || err) + '';
+                if (/not found|no user|signups? not allowed|user not found/i.test(m)) {
+                    fsAccountStatus('Questa email non risulta registrata. Tocca "Usa un\'altra email" e richiedi il link di accesso.', 'error');
+                } else {
+                    fsAccountStatus('Errore: ' + m, 'error');
+                }
+            }
+        }
+
+        async function fsHandleVerifyCode() {
+            const email = (document.getElementById('fs-email')?.value || '').trim();
+            const token = (document.getElementById('fs-otp')?.value || '').trim();
+            if (!token) { fsAccountStatus('Inserisci il codice a 6 cifre.', 'error'); return; }
+            const c = fsSupabase();
+            if (!c) { fsAccountStatus('Supabase non configurato.', 'error'); return; }
+            try {
+                fsAccountStatus('Verifica codice...', 'info');
+                const { data, error } = await c.auth.verifyOtp({ email: email, token: token, type: 'email' });
+                if (error) throw error;
+                if (data?.session) { await fsApplySession(data.session); fsAccountStatus('Accesso effettuato!', 'ok'); }
+            } catch (err) {
+                fsAccountStatus('Codice non valido o scaduto. Riprova, oppure apri il link dalla mail.', 'error');
+            }
+        }
+
+        function fsUseAnotherEmail() {
+            try { localStorage.removeItem(KNOWN_EMAIL_KEY); } catch (e) {}
+            fsRenderAccount();
         }
 
         async function fsHandleSignIn() {
@@ -334,6 +436,7 @@
                 const { data } = await c.auth.getSession();
                 if (data?.session?.user) {
                     fsUser = data.session.user;
+                    fsRememberEmail(fsUser.email);
                     try { await fsResolveHousehold(); } catch (e) { console.warn('[FrigoSmart] household:', e); }
                     if (typeof fsLoadSharedRecipes === 'function') { try { await fsLoadSharedRecipes(); } catch (e) { console.warn(e); } }
                 }
@@ -343,7 +446,7 @@
             c.auth.onAuthStateChange(async (_event, session) => {
                 const wasLoggedIn = !!fsUser;
                 fsUser = session?.user || null;
-                if (fsUser) { try { await fsResolveHousehold(); } catch (e) { console.warn(e); } }
+                if (fsUser) { fsRememberEmail(fsUser.email); try { await fsResolveHousehold(); } catch (e) { console.warn(e); } }
                 if (fsUser && typeof fsLoadSharedRecipes === 'function') { try { await fsLoadSharedRecipes(); } catch (e) { console.warn(e); } }
                 fsRenderAccount();
                 // Appena loggato ma senza casa: apri la finestra per guidare la scelta (crea/entra)
