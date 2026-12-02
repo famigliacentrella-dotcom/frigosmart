@@ -430,6 +430,23 @@ ${customPrompt ? `\nRICHIESTA SPECIALE DELL'UTENTE:\n${customPrompt}` : ''}`;
 
             document.getElementById('recipe-empty-state').classList.add('hidden');
             document.getElementById('recipe-result-card').classList.remove('hidden');
+            updateRecipeSaveNote();
+        }
+
+        // Avviso sotto la ricetta: ricorda di salvare, o conferma il salvataggio.
+        function updateRecipeSaveNote() {
+            const note = document.getElementById('res-save-note');
+            if (!note) return;
+            if (!currentGeneratedRecipe) { note.classList.add('hidden'); return; }
+            const saved = savedRecipes.some(r => r.titolo === currentGeneratedRecipe.titolo && r.mode === currentGeneratedRecipe.mode);
+            if (saved) {
+                note.className = 'mt-2 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200';
+                note.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>Ricetta salvata: la trovi nella scheda <strong>Salvate</strong>.</span>';
+            } else {
+                note.className = 'mt-2 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 bg-amber-50 text-amber-800 border border-amber-200';
+                note.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i><span>Ricetta <strong>non ancora salvata</strong> — premi <strong>Salva Ricetta</strong> per tenerla, altrimenti si perde cambiando scheda.</span>';
+            }
+            note.classList.remove('hidden');
         }
 
         function addSingleMissingToShopping(idx) {
@@ -487,6 +504,7 @@ ${customPrompt ? `\nRICHIESTA SPECIALE DELL'UTENTE:\n${customPrompt}` : ''}`;
             } else {
                 showToast('Questa ricetta è già salvata.', 'info');
             }
+            updateRecipeSaveNote();
         }
 
         // ====================================================================
