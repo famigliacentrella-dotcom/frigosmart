@@ -549,10 +549,43 @@
                     <select id="item-category" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <input type="hidden" id="item-mode" value="packs">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Come lo registri?</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="mode-packs-btn" onclick="setItemMode('packs')" class="py-2 rounded-xl text-xs font-bold border transition-colors bg-emerald-600 text-white border-emerald-600">A confezioni / pezzi</button>
+                        <button type="button" id="mode-loose-btn" onclick="setItemMode('loose')" class="py-2 rounded-xl text-xs font-bold border transition-colors bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">Sfuso (a peso/volume)</button>
+                    </div>
+                </div>
+
+                <div id="mode-packs-fields" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">N° confezioni/pezzi *</label>
+                            <input type="number" id="item-packs" min="1" step="1" placeholder="Es. 2" oninput="updateItemTotalHint()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Unità formato</label>
+                            <select id="item-packunit" onchange="updateItemTotalHint()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                                <option value="g">g (grammi)</option>
+                                <option value="kg">kg (chili)</option>
+                                <option value="ml">ml (millilitri)</option>
+                                <option value="L">L (litri)</option>
+                                <option value="pz">pz (pezzi)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Formato per confezione *</label>
+                        <input type="number" id="item-packsize" min="0.01" step="any" placeholder="Es. 1 (= 1 L a confezione)" oninput="updateItemTotalHint()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <p id="item-total-hint" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
+                    </div>
+                </div>
+
+                <div id="mode-loose-fields" class="hidden grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Quantità *</label>
-                        <input type="number" id="item-qty" required min="0.01" step="any" placeholder="Es. 500" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        <input type="number" id="item-qty" min="0.01" step="any" placeholder="Es. 500" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Unità</label>
