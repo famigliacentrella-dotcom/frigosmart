@@ -34,6 +34,37 @@
             return `${formatQty(baseQty)} ${baseUnit}`;
         }
 
+        // Totale in unità base (ml/g/pz) di un alimento a confezioni o sfuso
+        function itemBaseTotal(item) {
+            return toBaseUnit(item.qty, item.unit);
+        }
+
+        // --- Modalità di inserimento: a confezioni vs sfuso ---
+        function setItemMode(mode) {
+            const isPacks = mode !== 'loose';
+            document.getElementById('item-mode').value = isPacks ? 'packs' : 'loose';
+            document.getElementById('mode-packs-fields').classList.toggle('hidden', !isPacks);
+            document.getElementById('mode-loose-fields').classList.toggle('hidden', isPacks);
+            const base = 'py-2 rounded-xl text-xs font-bold border transition-colors ';
+            const on = 'bg-emerald-600 text-white border-emerald-600';
+            const off = 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+            document.getElementById('mode-packs-btn').className = base + (isPacks ? on : off);
+            document.getElementById('mode-loose-btn').className = base + (!isPacks ? on : off);
+            updateItemTotalHint();
+        }
+
+        function updateItemTotalHint() {
+            const hint = document.getElementById('item-total-hint');
+            if (!hint) return;
+            if (document.getElementById('item-mode').value === 'loose') { hint.textContent = ''; return; }
+            const packs = parseFloat(document.getElementById('item-packs').value);
+            const size = parseFloat(document.getElementById('item-packsize').value);
+            const unit = document.getElementById('item-packunit').value;
+            if (!packs || !size || packs <= 0 || size <= 0) { hint.textContent = ''; return; }
+            const base = toBaseUnit(packs * size, unit);
+            hint.textContent = `Totale: ${formatQty(packs)} × ${formatQty(size)} ${unit} = ${formatQty(base.qty)} ${base.base}`;
+        }
+
         // ====================================================================
         // TAB 1: INVENTARIO (FRIGO, FREEZER, DISPENSA)
         // ====================================================================
@@ -185,16 +216,31 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                            <div class="flex items-center gap-2 bg-slate-50 p-1 rounded-xl border border-slate-200/80">
-                                <button onclick="adjustQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold shadow-sm flex items-center justify-center"><i class="fa-solid fa-minus text-[10px]"></i></button>
-                                <span class="text-sm font-extrabold text-slate-800 min-w-[64px] text-center">${formatQty(item.qty)} ${escapeHtml(item.unit)}</span>
-                                <button onclick="adjustQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold shadow-sm flex items-center justify-center"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                        ${(() => {
+                            const isPacks = item.packs != null && item.packSize != null;
+                            let center, totalLine = '';
+                            if (isPacks) {
+                                center = `${formatQty(item.packs)} × ${formatQty(item.packSize)}${escapeHtml(item.packUnit || item.unit || '')}`;
+                                const b = itemBaseTotal(item);
+                                totalLine = `<p class="text-[11px] text-slate-500 mt-1.5"><i class="fa-solid fa-scale-balanced mr-1"></i>tot. ${formatQty(b.qty)} ${b.base}</p>`;
+                            } else {
+                                center = `${formatQty(item.qty)} ${escapeHtml(item.unit)}`;
+                            }
+                            return `
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2 bg-slate-50 p-1 rounded-xl border border-slate-200/80">
+                                    <button onclick="adjustQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold shadow-sm flex items-center justify-center"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                                    <span class="text-xs font-extrabold text-slate-800 min-w-[72px] text-center">${center}</span>
+                                    <button onclick="adjustQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-bold shadow-sm flex items-center justify-center"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                                </div>
+                                <button onclick="addInventoryItemToShopping('${item.id}')" class="px-2.5 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors flex items-center gap-1">
+                                    <i class="fa-solid fa-cart-plus"></i> Spesa
+                                </button>
                             </div>
-                            <button onclick="addInventoryItemToShopping('${item.id}')" class="px-2.5 py-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors flex items-center gap-1">
-                                <i class="fa-solid fa-cart-plus"></i> Spesa
-                            </button>
-                        </div>
+                            ${totalLine}
+                        </div>`;
+                        })()}
                     </div>
                 `;
             }).join('');
@@ -209,8 +255,26 @@
         function adjustQty(id, dir) {
             const item = inventory.find(i => i.id === id);
             if (!item) return;
-            const step = qtyStep(item.unit);
 
+            // Alimento a confezioni: +/- scala una confezione alla volta
+            if (item.packs != null && item.packSize != null) {
+                const newPacks = item.packs + dir;
+                if (newPacks <= 0) {
+                    inventory = inventory.filter(i => i.id !== id);
+                    selectedMainIds.delete(id);
+                    const added = autoAddFinishedToShopping(item, item.qty);
+                    showToast(added ? `"${item.name}" terminato: aggiunto alla Lista Spesa.` : `"${item.name}" terminato e rimosso.`, 'info');
+                } else {
+                    item.packs = newPacks;
+                    item.qty = parseFloat((newPacks * item.packSize).toFixed(4));
+                }
+                saveData();
+                renderInventory();
+                return;
+            }
+
+            // Alimento sfuso: step a peso/volume
+            const step = qtyStep(item.unit);
             const newQty = parseFloat((item.qty + dir * step).toFixed(2));
             if (newQty <= 0) {
                 inventory = inventory.filter(i => i.id !== id);
@@ -235,13 +299,24 @@
                 document.getElementById('item-id').value = item.id;
                 document.getElementById('item-name').value = item.name;
                 document.getElementById('item-location').value = item.location;
-                document.getElementById('item-qty').value = item.qty;
-                document.getElementById('item-unit').value = item.unit;
                 document.getElementById('item-expiry').value = item.expiry || '';
+                if (item.packs != null && item.packSize != null) {
+                    setItemMode('packs');
+                    document.getElementById('item-packs').value = item.packs;
+                    document.getElementById('item-packsize').value = item.packSize;
+                    document.getElementById('item-packunit').value = item.packUnit || item.unit || 'g';
+                } else {
+                    setItemMode('loose');
+                    document.getElementById('item-qty').value = item.qty;
+                    document.getElementById('item-unit').value = item.unit;
+                }
+                updateItemTotalHint();
                 populateCategorySelect(catSelect, item.category || 'altro');
             } else {
                 document.getElementById('item-modal-title').textContent = 'Aggiungi Alimento';
                 document.getElementById('item-id').value = '';
+                setItemMode('packs');
+                document.getElementById('item-packs').value = '1';
                 // Auto-detect dalla precompilazione (es. barcode scan)
                 const detectedCat = prefill ? detectCategory(prefill.name || '', prefill.offTags) : 'altro';
                 populateCategorySelect(catSelect, detectedCat);
@@ -256,22 +331,34 @@
             const id = document.getElementById('item-id').value;
             const name = document.getElementById('item-name').value.trim();
             const location = document.getElementById('item-location').value;
-            const qty = parseFloat(document.getElementById('item-qty').value);
-            const unit = document.getElementById('item-unit').value;
             const expiry = document.getElementById('item-expiry').value;
             const category = document.getElementById('item-category').value;
-            if (!name || isNaN(qty) || qty <= 0) return;
+            const mode = document.getElementById('item-mode').value;
+
+            let qty, unit, packs = null, packSize = null, packUnit = null;
+            if (mode === 'loose') {
+                qty = parseFloat(document.getElementById('item-qty').value);
+                unit = document.getElementById('item-unit').value;
+                if (!name || isNaN(qty) || qty <= 0) return;
+            } else {
+                packs = parseInt(document.getElementById('item-packs').value, 10);
+                packSize = parseFloat(document.getElementById('item-packsize').value);
+                packUnit = document.getElementById('item-packunit').value;
+                if (!name || isNaN(packs) || packs <= 0 || isNaN(packSize) || packSize <= 0) return;
+                unit = packUnit;
+                qty = parseFloat((packs * packSize).toFixed(4));
+            }
             if (pendingItemBarcode) { rememberBarcode(pendingItemBarcode, { name, qty, unit }); pendingItemBarcode = ''; }
 
             if (id) {
                 const idx = inventory.findIndex(i => i.id === id);
                 if (idx !== -1) {
                     const buyQty = Math.max(inventory[idx].buyQty || 0, qty);
-                    inventory[idx] = { id, name, location, qty, unit, expiry, buyQty, category };
+                    inventory[idx] = { id, name, location, qty, unit, expiry, buyQty, category, packs, packSize, packUnit };
                 }
                 showToast(`"${name}" aggiornato!`);
             } else {
-                inventory.push({ id: 'inv_' + Date.now(), name, location, qty, unit, expiry, buyQty: qty, category });
+                inventory.push({ id: 'inv_' + Date.now(), name, location, qty, unit, expiry, buyQty: qty, category, packs, packSize, packUnit });
                 showToast(`"${name}" aggiunto in ${location}!`);
             }
             saveData(); closeItemModal(); renderInventory();
