@@ -92,6 +92,10 @@
             if (cKey) localStorage.setItem(STORAGE_KEYS.CLAUDE_KEY, cKey); else localStorage.removeItem(STORAGE_KEYS.CLAUDE_KEY);
             localStorage.setItem(STORAGE_KEYS.CLAUDE_MODEL, document.getElementById('claude-model-select').value);
             updateApiKeyStatusBadge();
+            // Condivide la chiave/modello Gemini con la casa (se loggato in una casa).
+            if (gKey && typeof fsHouseholdId !== 'undefined' && fsHouseholdId && typeof fsPushHouseholdGemini === 'function') {
+                fsPushHouseholdGemini();
+            }
             closeApiSettingsModal();
             const label = provider === 'claude' ? 'Anthropic Claude' : 'Google Gemini';
             showToast('Impostazioni salvate. Provider attivo: ' + label + '.');

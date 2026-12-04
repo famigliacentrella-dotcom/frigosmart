@@ -65,6 +65,9 @@
 
                 if (typeof sanitizeIds === 'function') sanitizeIds();
 
+                // Impostazioni condivise della casa (es. chiave Gemini)
+                await fsLoadHouseholdSettings(c);
+
                 // aggiorna la copia locale SENZA ri-sincronizzare nel cloud
                 try {
                     localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
@@ -78,6 +81,41 @@
                 console.warn('[FrigoSmart] cloud load:', err);
                 if (typeof showToast === 'function') showToast('Dati cloud non caricati: uso la copia locale.', 'warning');
             }
+        }
+
+        // -------- impostazioni condivise della casa (chiave/modello Gemini) --------
+        async function fsLoadHouseholdSettings(c) {
+            if (!c || !fsHouseholdId) return;
+            try {
+                const { data, error } = await c.from('household_settings')
+                    .select('gemini_api_key, gemini_model').eq('household_id', fsHouseholdId).maybeSingle();
+                if (error || !data) return;
+                if (data.gemini_api_key) {
+                    // La chiave personale del dispositivo ha la precedenza: applica la condivisa solo se manca.
+                    const localKey = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+                    if (!localKey) {
+                        localStorage.setItem(STORAGE_KEYS.API_KEY, data.gemini_api_key);
+                        if (data.gemini_model) localStorage.setItem(STORAGE_KEYS.API_MODEL, data.gemini_model);
+                        if (typeof updateApiKeyStatusBadge === 'function') updateApiKeyStatusBadge();
+                    }
+                }
+            } catch (e) { console.warn('[FrigoSmart] household settings load:', e); }
+        }
+
+        // Salva la chiave/modello Gemini a livello di casa, per tutti i membri.
+        async function fsPushHouseholdGemini() {
+            const c = (typeof fsSupabase === 'function') ? fsSupabase() : null;
+            if (!c || !fsHouseholdId) return;
+            const key = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+            const model = localStorage.getItem(STORAGE_KEYS.API_MODEL) || '';
+            if (!key) return;
+            try {
+                const { error } = await c.from('household_settings').upsert({
+                    household_id: fsHouseholdId, gemini_api_key: key, gemini_model: model,
+                    updated_at: new Date().toISOString()
+                });
+                if (error) throw error;
+            } catch (e) { console.warn('[FrigoSmart] household settings push:', e); }
         }
 
         // -------- scrittura nel cloud (debounce) --------
