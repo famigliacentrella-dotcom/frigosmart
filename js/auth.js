@@ -107,6 +107,15 @@
         }
 
         // Crea esplicitamente una nuova casa e ne rende l'utente owner.
+        async function fsLeaveHousehold() {
+            const c = fsSupabase();
+            if (!c || !fsHouseholdId) return;
+            const { error } = await c.rpc('leave_household', { p_household: fsHouseholdId });
+            if (error) throw error;
+            fsHouseholdId = null;
+            localStorage.removeItem(HOUSEHOLD_KEY);
+        }
+
         async function fsCreateHousehold() {
             const c = fsSupabase();
             if (!c || !fsUser) throw new Error('Devi prima accedere.');
@@ -131,10 +140,13 @@
         async function fsJoinByCode(code) {
             const c = fsSupabase();
             if (!c) throw new Error('Supabase non configurato.');
+            const prev = fsHouseholdId;
             const { data, error } = await c.rpc('redeem_invite', { p_code: (code || '').trim() });
             if (error) throw error;
             fsHouseholdId = data;
             localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+            // Se si entra in una casa diversa, lascia quella precedente (niente doppie appartenenze).
+            if (prev && prev !== data) { try { await c.rpc('leave_household', { p_household: prev }); } catch (e) { console.warn(e); } }
             if (typeof fsCloudReady !== 'undefined') fsCloudReady = false;
             if (typeof fsCloudLoad === 'function') { try { await fsCloudLoad(); } catch (e) { console.warn(e); } }
             return data;
@@ -256,7 +268,24 @@
                             <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Entra</button>
                         </div>
                     </div>
+                    <div class="pt-2 border-t border-slate-100">
+                        <button type="button" onclick="fsHandleLeaveHousehold()" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Esci da questa casa</button>
+                        <p class="text-[11px] text-slate-400 mt-1">Esci per entrare in un'altra casa con un codice. Gli alimenti restano nella casa, non sul tuo account.</p>
+                    </div>
 `;
+            }
+        }
+
+        async function fsHandleLeaveHousehold() {
+            if (!confirm('Vuoi uscire da questa casa? Non vedrai più i suoi alimenti finché non rientri con un codice invito. I dati della casa non vengono cancellati.')) return;
+            try {
+                fsAccountStatus('Uscita dalla casa...', 'info');
+                await fsLeaveHousehold();
+                if (typeof fsCloudReady !== 'undefined') fsCloudReady = false;
+                fsRenderAccount();
+                fsAccountStatus('Sei uscito dalla casa. Ora puoi crearne una nuova o entrare con un codice.', 'ok');
+            } catch (err) {
+                fsAccountStatus('Errore: ' + (err.message || err), 'error');
             }
         }
 
