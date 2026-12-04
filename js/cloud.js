@@ -41,22 +41,31 @@
                      qty: (s.qty == null ? null : Number(s.qty)), unit: s.unit || null,
                      location: s.location || null, checked: !!s.checked, category: s.category || null, auto: !!s.auto };
         }
+        function fsMapSavedToDb(r) {
+            return { id: r.id, household_id: fsHouseholdId, data: r, updated_at: new Date().toISOString() };
+        }
 
         // -------- caricamento iniziale dal cloud (chiamato dopo il login) --------
         async function fsCloudLoad() {
             const c = (typeof fsSupabase === 'function') ? fsSupabase() : null;
             if (!c || !fsHouseholdId) return;
             try {
-                const [invRes, shopRes, bcRes] = await Promise.all([
+                const [invRes, shopRes, bcRes, savRes] = await Promise.all([
                     c.from('inventory').select('*').eq('household_id', fsHouseholdId),
                     c.from('shopping_list').select('*').eq('household_id', fsHouseholdId),
-                    c.from('barcodes').select('*')
+                    c.from('barcodes').select('*'),
+                    c.from('saved_recipes').select('*').eq('household_id', fsHouseholdId)
                 ]);
                 if (invRes.error) throw invRes.error;
                 if (shopRes.error) throw shopRes.error;
 
                 inventory = (invRes.data || []).map(fsMapInvFromDb);
                 shoppingList = (shopRes.data || []).map(fsMapShopFromDb);
+
+                // Ricette salvate condivise (se la tabella esiste)
+                if (!savRes.error && Array.isArray(savRes.data)) {
+                    savedRecipes = savRes.data.map(r => ({ ...(r.data || {}), id: r.id }));
+                }
 
                 if (!bcRes.error && Array.isArray(bcRes.data)) {
                     bcRes.data.forEach(b => { barcodeCache[b.code] = { name: b.name, qty: fsNum(b.qty), unit: b.unit || '' }; });
@@ -72,6 +81,7 @@
                 try {
                     localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(inventory));
                     localStorage.setItem(STORAGE_KEYS.SHOPPING, JSON.stringify(shoppingList));
+                    localStorage.setItem(STORAGE_KEYS.SAVED_RECIPES, JSON.stringify(savedRecipes));
                 } catch (e) { /* quota piena: si ignora */ }
 
                 fsCloudReady = true;  // da ora in poi è sicuro scrivere nel cloud
@@ -143,11 +153,14 @@
             try {
                 const invRows = inventory.map(fsMapInvToDb);
                 const shopRows = shoppingList.map(fsMapShopToDb);
+                const savRows = savedRecipes.map(fsMapSavedToDb);
                 if (invRows.length) { const { error } = await c.from('inventory').upsert(invRows); if (error) throw error; }
                 if (shopRows.length) { const { error } = await c.from('shopping_list').upsert(shopRows); if (error) throw error; }
+                if (savRows.length) { const { error } = await c.from('saved_recipes').upsert(savRows); if (error) throw error; }
                 // elimina dal cloud solo ciò che non è più presente in locale (nel proprio household)
                 await fsDeleteMissing('inventory', inventory.map(i => i.id));
                 await fsDeleteMissing('shopping_list', shoppingList.map(s => s.id));
+                await fsDeleteMissing('saved_recipes', savedRecipes.map(r => r.id));
             } catch (err) {
                 console.warn('[FrigoSmart] cloud push:', err);
                 if (typeof showToast === 'function') showToast('Sincronizzazione cloud non riuscita (dati salvati in locale).', 'warning');
@@ -156,7 +169,7 @@
 
         async function fsCloudPushBarcode(code) {
             const c = (typeof fsSupabase === 'function') ? fsSupabase() : null;
-            if (!c || !fsUser) return;   // i barcode sono condivisi: basta essere loggati
+            if (!c || !fsHouseholdId) return;   // barcode condivisi nella casa (anche senza login)
             const b = barcodeCache[code];
             if (!b) return;
             try {
