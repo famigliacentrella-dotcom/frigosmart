@@ -6,7 +6,7 @@ const CACHE = 'frigosmart-' + VERSION;
 const SHELL = [
   './', './index.html', './css/styles.css', './manifest.webmanifest',
   './js/config.js', './js/core.js', './js/normalize.js', './js/ui.js', './js/inventory.js', './js/recipes-data.js', './js/recipes.js', './js/library.js', './js/scanner.js', './js/gemini.js',
-  './js/menu.js', './js/shopping.js', './js/saved.js', './js/auth.js', './js/cloud.js', './js/shared-recipes.js', './js/scan.js', './js/main.js',
+  './js/menu.js', './js/shopping.js', './js/saved.js', './js/auth.js', './js/cloud.js', './js/shared-recipes.js', './js/scan.js', './js/install.js', './js/main.js',
   './icons/icon-192.png', './icons/icon-512.png'
 ];
 
