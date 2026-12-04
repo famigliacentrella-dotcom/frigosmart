@@ -50,3 +50,13 @@
         .resize-handle:active::after {
             background: #64748b;
         }
+
+/* ===== Safe area: barre di sistema dello smartphone (status bar / gesti) ===== */
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)); }
+@media (max-width: 1023px) {
+    body.safe-body { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+}
+/* I toast restano sopra al menu in basso anche con la barra gesti */
+#toast-container { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { #toast-container { bottom: 1.5rem; } }
