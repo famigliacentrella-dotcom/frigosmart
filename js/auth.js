@@ -212,6 +212,14 @@
                 return;
             }
 
+            // Accesso aperto: nessun login, casa condivisa per tutti.
+            if (typeof OPEN_ACCESS !== 'undefined' && OPEN_ACCESS) {
+                body.innerHTML = `
+                    <p>Accesso aperto: stai usando la <strong>casa condivisa</strong>.</p>
+                    <p class="text-xs text-slate-500">Non serve accedere. Tutti vedono e aggiornano gli stessi alimenti, la spesa e i codici a barre. Il login è disattivato.</p>`;
+                return;
+            }
+
             if (!fsUser) {
                 const known = fsKnownEmail();
                 if (known) {

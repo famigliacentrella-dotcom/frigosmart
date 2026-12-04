@@ -173,3 +173,14 @@
             const _fsOrigRememberBarcode = rememberBarcode;
             rememberBarcode = function (code, data) { _fsOrigRememberBarcode(code, data); fsCloudPushBarcode(code); };
         }
+
+        // -------- accesso aperto: carica la casa condivisa senza login --------
+        if (typeof OPEN_ACCESS !== 'undefined' && OPEN_ACCESS) {
+            window.addEventListener('load', () => {
+                try {
+                    fsHouseholdId = SHARED_HOUSEHOLD_ID;
+                    localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
+                } catch (e) {}
+                if (typeof fsCloudLoad === 'function') fsCloudLoad();
+            });
+        }
