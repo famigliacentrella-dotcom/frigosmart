@@ -140,7 +140,7 @@
             let filtered = inventory.filter(item => {
                 if (!item.name.toLowerCase().includes(search)) return false;
                 if (categoryFilter !== 'all' && (item.category || 'altro') !== categoryFilter) return false;
-                if (inventoryFilter === 'Frigo' || inventoryFilter === 'Freezer' || inventoryFilter === 'Dispensa') {
+                if (VALID_LOCATIONS.includes(inventoryFilter)) {
                     return item.location === inventoryFilter;
                 }
                 if (inventoryFilter === 'expiring') {
@@ -190,9 +190,10 @@
                 const locStyles = {
                     Frigo: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
                     Freezer: 'bg-sky-50 text-sky-700 border-sky-200/70',
+                    'Freezer GR': 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
                     Dispensa: 'bg-amber-50 text-amber-800 border-amber-200/70'
                 };
-                const locIcons = { Frigo: 'fa-temperature-low', Freezer: 'fa-icicles', Dispensa: 'fa-jar' };
+                const locIcons = { Frigo: 'fa-temperature-low', Freezer: 'fa-icicles', 'Freezer GR': 'fa-snowflake', Dispensa: 'fa-jar' };
                 const catMeta = getCategoryMeta(item.category);
 
                 return `

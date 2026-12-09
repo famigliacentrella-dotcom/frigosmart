@@ -5,7 +5,7 @@
         // non dipende da file di backup o risposte esterne scritti male.
         // ====================================================================
         const VALID_UNITS = ['g', 'kg', 'ml', 'L', 'pz', 'conf'];
-        const VALID_LOCATIONS = ['Frigo', 'Freezer', 'Dispensa'];
+        const VALID_LOCATIONS = ['Frigo', 'Freezer', 'Freezer GR', 'Dispensa'];
         const VALID_MEAL_KEYS = ['colazione', 'pranzo', 'cena'];
         const VALID_MENU_DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
 
