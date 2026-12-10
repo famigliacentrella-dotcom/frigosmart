@@ -7,6 +7,52 @@
             return Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
         }
 
+        // ---- Data di oggi e aritmetica su date in formato YYYY-MM-DD ----
+        function fsTodayISO() {
+            const d = new Date();
+            const off = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - off * 60000);
+            return local.toISOString().slice(0, 10);
+        }
+        function fsAddDaysISO(isoStr, days) {
+            const base = new Date((isoStr || fsTodayISO()) + 'T00:00:00');
+            base.setDate(base.getDate() + days);
+            const off = base.getTimezoneOffset();
+            return new Date(base.getTime() - off * 60000).toISOString().slice(0, 10);
+        }
+
+        // ---- Conservazione stimata: giorni per categoria e posizione ----
+        // Valori INDICATIVI di buona conservazione (non garanzie di sicurezza
+        // alimentare). "Freezer GR" usa la colonna Freezer. Dove una posizione
+        // non è sensata per la categoria, manca la voce: niente stima.
+        const SHELF_LIFE = {
+            carne:      { Frigo: 3,  Freezer: 180 },
+            pesce:      { Frigo: 2,  Freezer: 90 },
+            salumi:     { Frigo: 7,  Freezer: 60 },
+            formaggi:   { Frigo: 10, Freezer: 120 },
+            uova:       { Frigo: 21, Dispensa: 14 },
+            ortaggi:    { Frigo: 7,  Freezer: 240, Dispensa: 5 },
+            frutta:     { Frigo: 7,  Freezer: 300, Dispensa: 5 },
+            panetteria: { Frigo: 3,  Freezer: 90,  Dispensa: 2 },
+            pasta:      { Dispensa: 365 },
+            conserve:   { Frigo: 5,  Dispensa: 365 },
+            dolci:      { Frigo: 7,  Dispensa: 180 },
+            condimenti: { Frigo: 60, Dispensa: 365 },
+            bevande:    { Frigo: 15, Dispensa: 365 },
+            surgelati:  { Freezer: 365 }
+            // "altro" assente di proposito: troppo generico per stimare
+        };
+
+        // Restituisce la scadenza stimata (YYYY-MM-DD) o '' se non calcolabile.
+        function estimateExpiryDate(category, location, addedStr) {
+            const table = SHELF_LIFE[category];
+            if (!table) return '';
+            const loc = location === 'Freezer GR' ? 'Freezer' : location;
+            const days = table[loc];
+            if (days == null) return '';
+            return fsAddDaysISO(addedStr || fsTodayISO(), days);
+        }
+
         function formatQty(val) {
             return Number.isInteger(val) ? val : parseFloat(Number(val).toFixed(2));
         }
@@ -185,6 +231,7 @@
                     else if (days === 0) expBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Scade oggi</span>`;
                     else if (days <= 3) expBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Scade tra ${days} gg</span>`;
                     else expBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">${new Date(item.expiry + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'short' })}</span>`;
+                    if (item.expiryEstimated) expBadge += ` <span class="text-[10px] text-slate-400 font-medium" title="Scadenza stimata da categoria e posizione, modificabile">~ stimata</span>`;
                 }
 
                 const locStyles = {
@@ -300,6 +347,7 @@
                 document.getElementById('item-id').value = item.id;
                 document.getElementById('item-name').value = item.name;
                 document.getElementById('item-location').value = item.location;
+                document.getElementById('item-added').value = item.addedAt || fsTodayISO();
                 document.getElementById('item-expiry').value = item.expiry || '';
                 if (item.packs != null && item.packSize != null) {
                     setItemMode('packs');
@@ -316,13 +364,33 @@
             } else {
                 document.getElementById('item-modal-title').textContent = 'Aggiungi Alimento';
                 document.getElementById('item-id').value = '';
+                document.getElementById('item-added').value = fsTodayISO();
                 setItemMode('packs');
                 document.getElementById('item-packs').value = '1';
                 // Auto-detect dalla precompilazione (es. barcode scan)
                 const detectedCat = prefill ? detectCategory(prefill.name || '', prefill.offTags) : 'altro';
                 populateCategorySelect(catSelect, detectedCat);
             }
+            updateExpiryEstimate();
             document.getElementById('item-modal').classList.remove('hidden');
+        }
+
+        // Mostra sotto al campo scadenza la data stimata (solo se scadenza vuota).
+        function updateExpiryEstimate() {
+            const hint = document.getElementById('item-expiry-hint');
+            if (!hint) return;
+            const expiry = document.getElementById('item-expiry').value;
+            if (expiry) { hint.textContent = ''; return; }
+            const category = document.getElementById('item-category').value;
+            const location = document.getElementById('item-location').value;
+            const added = document.getElementById('item-added').value || fsTodayISO();
+            const est = estimateExpiryDate(category, location, added);
+            if (!est) {
+                hint.textContent = 'Nessuna stima per questa categoria/posizione: inseriscila a mano se serve.';
+                return;
+            }
+            const d = new Date(est + 'T00:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+            hint.textContent = `Scadenza stimata: ${d} (in ${location}). Verrà salvata come stima, modificabile.`;
         }
 
         function closeItemModal() { document.getElementById('item-modal').classList.add('hidden'); }
@@ -332,9 +400,17 @@
             const id = document.getElementById('item-id').value;
             const name = document.getElementById('item-name').value.trim();
             const location = document.getElementById('item-location').value;
-            const expiry = document.getElementById('item-expiry').value;
             const category = document.getElementById('item-category').value;
             const mode = document.getElementById('item-mode').value;
+            const addedAt = document.getElementById('item-added').value || fsTodayISO();
+            // Scadenza: se l'utente l'ha inserita la usiamo; se è vuota proviamo
+            // a stimarla da categoria+posizione (e la marchiamo come stimata).
+            let expiry = document.getElementById('item-expiry').value;
+            let expiryEstimated = false;
+            if (!expiry) {
+                const est = estimateExpiryDate(category, location, addedAt);
+                if (est) { expiry = est; expiryEstimated = true; }
+            }
 
             let qty, unit, packs = null, packSize = null, packUnit = null;
             if (mode === 'loose') {
@@ -355,11 +431,11 @@
                 const idx = inventory.findIndex(i => i.id === id);
                 if (idx !== -1) {
                     const buyQty = Math.max(inventory[idx].buyQty || 0, qty);
-                    inventory[idx] = { id, name, location, qty, unit, expiry, buyQty, category, packs, packSize, packUnit };
+                    inventory[idx] = { id, name, location, qty, unit, expiry, expiryEstimated, addedAt, buyQty, category, packs, packSize, packUnit };
                 }
                 showToast(`"${name}" aggiornato!`);
             } else {
-                inventory.push({ id: 'inv_' + Date.now(), name, location, qty, unit, expiry, buyQty: qty, category, packs, packSize, packUnit });
+                inventory.push({ id: 'inv_' + Date.now(), name, location, qty, unit, expiry, expiryEstimated, addedAt, buyQty: qty, category, packs, packSize, packUnit });
                 showToast(`"${name}" aggiunto in ${location}!`);
             }
             saveData(); closeItemModal(); renderInventory();
