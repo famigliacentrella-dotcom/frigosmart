@@ -11,5 +11,5 @@
         // Accesso aperto senza login: l'app si apre direttamente sulla casa
         // condivisa, chiunque può vedere e modificare. Per riattivare il login
         // basta rimettere OPEN_ACCESS = false.
-        const OPEN_ACCESS = true;
+        const OPEN_ACCESS = false;
         const SHARED_HOUSEHOLD_ID = '3a1aa70d-91fc-4b16-910a-24fde25f36e4';
