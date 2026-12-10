@@ -61,10 +61,20 @@
                     return;
                 }
             }
+            const category = p.category || detectCategory(p.name);
+            const addedAt = fsTodayISO();
+            // Se l'acquisto non ha scadenza, la stimiamo da categoria + posizione.
+            let expiry = p.expiry || '';
+            let expiryEstimated = false;
+            if (!expiry) {
+                const est = estimateExpiryDate(category, p.location, addedAt);
+                if (est) { expiry = est; expiryEstimated = true; }
+            }
             inventory.push({
                 id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                name: p.name, location: p.location, qty: p.qty, unit: p.unit, expiry: p.expiry || '', buyQty: p.qty,
-                category: p.category || detectCategory(p.name)
+                name: p.name, location: p.location, qty: p.qty, unit: p.unit,
+                expiry, expiryEstimated, addedAt, buyQty: p.qty,
+                category
             });
         }
 
