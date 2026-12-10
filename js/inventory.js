@@ -354,7 +354,10 @@
                 document.getElementById('item-name').value = item.name;
                 document.getElementById('item-location').value = item.location;
                 document.getElementById('item-added').value = item.addedAt || fsTodayISO();
-                document.getElementById('item-expiry').value = item.expiry || '';
+                // Se la scadenza era STIMATA, lasciamo il campo "da stimare" così
+                // si ricalcola in base a posizione/categoria/data correnti; una
+                // data inserita a mano viene invece mantenuta così com'è.
+                document.getElementById('item-expiry').value = item.expiryEstimated ? '' : (item.expiry || '');
                 if (item.packs != null && item.packSize != null) {
                     setItemMode('packs');
                     document.getElementById('item-packs').value = item.packs;
