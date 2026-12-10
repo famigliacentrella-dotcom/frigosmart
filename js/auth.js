@@ -11,6 +11,36 @@
         let fsHouseholdId = null;
 
         const HOUSEHOLD_KEY = 'frigosmart_household_id';
+        const USERNAME_KEY = 'frigosmart_username';
+        const HOUSE_NAME_KEY = 'frigosmart_house_name';
+
+        function fsUsername() { try { return localStorage.getItem(USERNAME_KEY) || ''; } catch (e) { return ''; } }
+        function fsSetUsername(n) { if (n) { try { localStorage.setItem(USERNAME_KEY, n); } catch (e) {} } }
+        function fsHouseName() { try { return localStorage.getItem(HOUSE_NAME_KEY) || ''; } catch (e) { return ''; } }
+        function fsSetHouseName(n) { if (n) { try { localStorage.setItem(HOUSE_NAME_KEY, n); } catch (e) {} } }
+
+        // Accesso anonimo automatico: nessuna email/password. Se non c'è già una
+        // sessione, ne crea una anonima (serve "Anonymous Sign-ins" attivo su Supabase).
+        async function fsEnsureAnon() {
+            const c = fsSupabase();
+            if (!c) throw new Error('Supabase non configurato.');
+            const { data } = await c.auth.getSession();
+            if (data?.session?.user) { fsUser = data.session.user; return fsUser; }
+            const { data: anon, error } = await c.auth.signInAnonymously();
+            if (error) throw error;
+            fsUser = anon?.user || null;
+            return fsUser;
+        }
+
+        async function fsFetchHouseName() {
+            const c = fsSupabase();
+            if (!c || !fsHouseholdId) return fsHouseName();
+            try {
+                const { data } = await c.from('households').select('name').eq('id', fsHouseholdId).maybeSingle();
+                if (data?.name) { fsSetHouseName(data.name); return data.name; }
+            } catch (e) { console.warn(e); }
+            return fsHouseName();
+        }
         const KNOWN_EMAIL_KEY = 'frigosmart_known_email';
 
         function fsRememberEmail(email) {
@@ -116,13 +146,14 @@
             localStorage.removeItem(HOUSEHOLD_KEY);
         }
 
-        async function fsCreateHousehold() {
+        async function fsCreateHousehold(name) {
             const c = fsSupabase();
-            if (!c || !fsUser) throw new Error('Devi prima accedere.');
-            const base = fsUser.email ? fsUser.email.split('@')[0] : 'me';
-            const { data, error } = await c.rpc('create_household', { p_name: 'Casa di ' + base });
+            if (!c || !fsUser) throw new Error('Sessione non pronta.');
+            const houseName = (name && name.trim()) || ('Casa di ' + (fsUsername() || 'me'));
+            const { data, error } = await c.rpc('create_household', { p_name: houseName });
             if (error) throw error;
             fsHouseholdId = data;
+            fsSetHouseName(houseName);
             localStorage.setItem(HOUSEHOLD_KEY, fsHouseholdId);
             if (typeof fsCloudReady !== 'undefined') fsCloudReady = false;
             if (typeof fsCloudLoad === 'function') { try { await fsCloudLoad(); } catch (e) { console.warn(e); } }
@@ -212,75 +243,53 @@
                 return;
             }
 
-            // Accesso aperto: nessun login, casa condivisa per tutti.
-            if (typeof OPEN_ACCESS !== 'undefined' && OPEN_ACCESS) {
+            // Modello case: niente email/password. Identità = accesso anonimo automatico.
+            const uname = escapeHtml(fsUsername());
+            if (!fsHouseholdId) {
                 body.innerHTML = `
-                    <p>Accesso aperto: stai usando la <strong>casa condivisa</strong>.</p>
-                    <p class="text-xs text-slate-500">Non serve accedere. Tutti vedono e aggiornano gli stessi alimenti, la spesa e i codici a barre. Il login è disattivato.</p>`;
-                return;
-            }
+                    <p class="text-sm text-slate-600">Crea la tua casa, oppure entra in una esistente con un codice. <strong>Niente email, niente password.</strong></p>
 
-            if (!fsUser) {
-                const known = fsKnownEmail();
-                if (known) {
-                    body.innerHTML = `
-                        <p>Bentornato! Accedi al tuo frigo sincronizzato con la tua email, <strong>senza password</strong>.</p>
-                        <input id="fs-email" type="email" inputmode="email" value="${escapeHtml(known)}"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
-                        <button type="button" onclick="fsHandleQuickEntra()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                            <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Entra
-                        </button>
-                        <div id="fs-code-wrap" class="hidden pt-1">
-                            <p class="text-xs text-slate-500 mb-1">Ti ho inviato una mail: apri il link <strong>oppure</strong> incolla qui il codice a 6 cifre.</p>
-                            <div class="flex gap-2">
-                                <input id="fs-otp" type="text" inputmode="numeric" placeholder="——————" maxlength="6" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 tracking-[0.4em] text-center">
-                                <button type="button" onclick="fsHandleVerifyCode()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Conferma</button>
-                            </div>
-                        </div>
-                        <button type="button" onclick="fsUseAnotherEmail()" class="w-full py-1.5 text-xs text-slate-400 hover:text-slate-600">Usa un'altra email</button>`;
-                } else {
-                    body.innerHTML = `
-                        <p>Accedi con la tua email per sincronizzare il frigo tra più dispositivi. Ricevi un link di accesso, <strong>senza password</strong>.</p>
-                        <input id="fs-email" type="email" inputmode="email" placeholder="latua@email.it"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
-                        <button type="button" onclick="fsHandleLogin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
-                            <i class="fa-solid fa-paper-plane mr-1.5"></i>Inviami il link di accesso
-                        </button>
-                        <p class="text-xs text-slate-400">Apri il link ricevuto via mail sullo stesso dispositivo: entrerai senza inserire nessuna password. La prossima volta ti basterà l'email.</p>`;
-                }
-            } else if (!fsHouseholdId) {
-                body.innerHTML = `
-                    <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
-                    <p>Non sei ancora in nessuna casa. Scegli come procedere:</p>
-                    <button type="button" onclick="fsHandleCreateHouse()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-solid fa-house-chimney mr-1.5"></i>Crea la mia casa</button>
-                    <div class="pt-2 border-t border-slate-100">
-                        <p class="text-xs text-slate-500 mb-1">Oppure entra in una casa esistente con un codice invito:</p>
-                        <div class="flex gap-2">
-                            <input id="fs-code" type="text" placeholder="CODICE" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 uppercase">
-                            <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Entra</button>
-                        </div>
+                    <div class="p-3 bg-emerald-50/60 border border-emerald-200/70 rounded-xl space-y-2">
+                        <p class="text-xs font-bold text-emerald-800"><i class="fa-solid fa-house-chimney mr-1"></i>Crea una nuova casa</p>
+                        <input id="fs-house-name" type="text" placeholder="Nome della casa (es. Casa Alberto)" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                        <input id="fs-username" type="text" value="${uname}" placeholder="Il tuo nome (es. Alberto)" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                        <button type="button" onclick="fsHandleCreateHouse()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Crea casa</button>
                     </div>
-                    <button type="button" onclick="fsSignOut()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs"><i class="fa-solid fa-right-from-bracket mr-1"></i>Esci</button>`;
+
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <p class="text-xs font-bold text-slate-700"><i class="fa-solid fa-right-to-bracket mr-1"></i>Entra in una casa (con codice)</p>
+                        <input id="fs-code" type="text" placeholder="CODICE CASA" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 uppercase tracking-widest text-center">
+                        <input id="fs-username-join" type="text" value="${uname}" placeholder="Il tuo nome (es. Mattia)" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800">
+                        <button type="button" onclick="fsHandleJoin()" class="w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold">Entra</button>
+                    </div>`;
             } else {
                 body.innerHTML = `
-                    <p>Accesso come <strong>${escapeHtml(fsUser.email || '')}</strong></p>
-                    <p class="text-xs text-slate-500">Casa attiva: <code>${escapeHtml(fsHouseholdId || '—')}</code></p>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="fsHandleInvite()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs"><i class="fa-solid fa-user-plus mr-1"></i>Invita in questa casa</button>
-                        <button type="button" onclick="fsSignOut()" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs"><i class="fa-solid fa-right-from-bracket mr-1"></i>Esci</button>
-                    </div>
-                    <div class="pt-2 border-t border-slate-100">
-                        <p class="text-xs text-slate-500 mb-1">Hai un codice invito per entrare in un'altra casa?</p>
-                        <div class="flex gap-2">
-                            <input id="fs-code" type="text" placeholder="CODICE" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 uppercase">
-                            <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Entra</button>
+                    <p class="text-sm">Casa: <strong>${escapeHtml(fsHouseName() || 'la tua casa')}</strong></p>
+                    <p class="text-xs text-slate-500">Sei: <strong>${uname || '—'}</strong></p>
+
+                    <div class="p-3 bg-emerald-50/60 border border-emerald-200/70 rounded-xl space-y-2">
+                        <p class="text-xs font-bold text-emerald-800"><i class="fa-solid fa-share-nodes mr-1"></i>Condividi questa casa</p>
+                        <p class="text-[11px] text-slate-500">Genera un codice e dallo a chi vuoi far entrare (moglie, familiari). Chi ha il codice vede e modifica questa casa.</p>
+                        <div class="flex gap-2 items-center">
+                            <code id="fs-share-code" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-center tracking-widest font-bold text-slate-800">—</code>
+                            <button type="button" onclick="fsHandleShowCode()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Genera</button>
+                            <button type="button" onclick="fsCopyShareCode()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs" title="Copia"><i class="fa-regular fa-copy"></i></button>
                         </div>
                     </div>
+
+                    <div class="pt-2 border-t border-slate-100">
+                        <p class="text-xs text-slate-500 mb-1">Entrare in un'altra casa con un codice:</p>
+                        <div class="flex gap-2">
+                            <input id="fs-code" type="text" placeholder="CODICE" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800 uppercase">
+                            <input id="fs-username-join" type="hidden" value="${uname}">
+                            <button type="button" onclick="fsHandleJoin()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs">Entra</button>
+                        </div>
+                    </div>
+
                     <div class="pt-2 border-t border-slate-100">
                         <button type="button" onclick="fsHandleLeaveHousehold()" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Esci da questa casa</button>
-                        <p class="text-[11px] text-slate-400 mt-1">Esci per entrare in un'altra casa con un codice. Gli alimenti restano nella casa, non sul tuo account.</p>
-                    </div>
-`;
+                        <p class="text-[11px] text-slate-400 mt-1">Gli alimenti restano nella casa. Per rientrare servirà di nuovo un codice.</p>
+                    </div>`;
             }
         }
 
@@ -431,34 +440,56 @@
         }
 
         async function fsHandleCreateHouse() {
+            const name = (document.getElementById('fs-house-name')?.value || '').trim();
+            const u = (document.getElementById('fs-username')?.value || '').trim();
+            if (!name) { fsAccountStatus('Dai un nome alla casa.', 'error'); return; }
+            if (!u) { fsAccountStatus('Scrivi il tuo nome.', 'error'); return; }
             try {
-                fsAccountStatus('Creazione casa in corso...', 'info');
-                await fsCreateHousehold();
+                fsAccountStatus('Creazione casa...', 'info');
+                fsSetUsername(u);
+                await fsEnsureAnon();
+                await fsCreateHousehold(name);
                 fsRenderAccount();
-                fsAccountStatus('Casa creata! I tuoi dati verranno sincronizzati.', 'ok');
+                fsAccountStatus('Casa "' + name + '" creata! Usa "Genera" per invitare gli altri.', 'ok');
             } catch (err) {
                 fsAccountStatus('Errore: ' + (err.message || err), 'error');
             }
         }
 
-        async function fsHandleInvite() {
+        async function fsHandleShowCode() {
             try {
+                fsAccountStatus('Generazione codice...', 'info');
                 const code = await fsCreateInvite();
-                fsAccountStatus('Codice invito (valido 14 giorni): ' + code + ' — condividilo con chi vuoi far entrare in questa casa.', 'ok');
+                const el = document.getElementById('fs-share-code');
+                if (el) el.textContent = code;
+                fsAccountStatus('Codice creato: condividilo con chi vuoi far entrare.', 'ok');
             } catch (err) {
                 fsAccountStatus('Errore: ' + (err.message || err), 'error');
             }
+        }
+
+        function fsCopyShareCode() {
+            const el = document.getElementById('fs-share-code');
+            const code = el ? (el.textContent || '').trim() : '';
+            if (!code || code === '—') { fsAccountStatus('Genera prima un codice.', 'error'); return; }
+            try { navigator.clipboard.writeText(code); fsAccountStatus('Codice copiato.', 'ok'); }
+            catch (e) { fsAccountStatus('Copialo a mano: ' + code, 'info'); }
         }
 
         async function fsHandleJoin() {
             const code = (document.getElementById('fs-code')?.value || '').trim();
-            if (!code) { fsAccountStatus('Inserisci un codice.', 'error'); return; }
+            const u = (document.getElementById('fs-username-join')?.value || document.getElementById('fs-username')?.value || fsUsername() || '').trim();
+            if (!code) { fsAccountStatus('Inserisci il codice casa.', 'error'); return; }
             try {
+                fsAccountStatus('Ingresso nella casa...', 'info');
+                if (u) fsSetUsername(u);
+                await fsEnsureAnon();
                 await fsJoinByCode(code);
-                fsAccountStatus('Sei entrato nella casa. Household: ' + fsHouseholdId, 'ok');
+                await fsFetchHouseName();
                 fsRenderAccount();
+                fsAccountStatus('Sei entrato nella casa!', 'ok');
             } catch (err) {
-                fsAccountStatus('Errore: ' + (err.message || err), 'error');
+                fsAccountStatus('Codice non valido o scaduto. Controlla e riprova.', 'error');
             }
         }
 
@@ -470,25 +501,19 @@
             const c = fsSupabase();
             if (!c) return;
             try {
-                const { data } = await c.auth.getSession();
-                if (data?.session?.user) {
-                    fsUser = data.session.user;
-                    fsRememberEmail(fsUser.email);
+                await fsEnsureAnon();   // accesso anonimo automatico (serve "Anonymous" attivo su Supabase)
+                if (fsUser) {
                     try { await fsResolveHousehold(); } catch (e) { console.warn('[FrigoSmart] household:', e); }
                     if (typeof fsLoadSharedRecipes === 'function') { try { await fsLoadSharedRecipes(); } catch (e) { console.warn(e); } }
                 }
             } catch (err) {
-                console.warn('[FrigoSmart] sessione:', err);
+                console.warn('[FrigoSmart] avvio:', err);
             }
             c.auth.onAuthStateChange(async (_event, session) => {
-                const wasLoggedIn = !!fsUser;
                 fsUser = session?.user || null;
-                if (fsUser) { fsRememberEmail(fsUser.email); try { await fsResolveHousehold(); } catch (e) { console.warn(e); } }
-                if (fsUser && typeof fsLoadSharedRecipes === 'function') { try { await fsLoadSharedRecipes(); } catch (e) { console.warn(e); } }
+                if (fsUser) { try { await fsResolveHousehold(); } catch (e) { console.warn(e); } }
                 fsRenderAccount();
-                // Appena loggato ma senza casa: apri la finestra per guidare la scelta (crea/entra)
-                if (fsUser && !wasLoggedIn && !fsHouseholdId) fsOpenAccount();
             });
             fsRenderAccount();
-            if (fsUser && !fsHouseholdId) fsOpenAccount();
+            if (!fsHouseholdId) fsOpenAccount();
         });
