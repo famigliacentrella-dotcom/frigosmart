@@ -18,7 +18,8 @@
 
         function fsMapInvFromDb(r) {
             return { id: r.id, name: r.name, location: r.location, qty: fsNum(r.qty), unit: r.unit,
-                     expiry: r.expiry || '', buyQty: fsNum(r.buy_qty), category: r.category,
+                     expiry: r.expiry || '', expiryEstimated: !!r.expiry_estimated, addedAt: r.added_at || '',
+                     buyQty: fsNum(r.buy_qty), category: r.category,
                      packs: (r.packs == null ? null : Number(r.packs)),
                      packSize: (r.pack_size == null ? null : Number(r.pack_size)),
                      packUnit: r.pack_unit || null };
@@ -30,7 +31,8 @@
         function fsMapInvToDb(i) {
             return { id: i.id, household_id: fsHouseholdId, name: i.name, location: i.location || null,
                      qty: (i.qty == null ? null : Number(i.qty)), unit: i.unit || null,
-                     expiry: (i.expiry || null), buy_qty: (i.buyQty == null ? null : Number(i.buyQty)),
+                     expiry: (i.expiry || null), expiry_estimated: !!i.expiryEstimated, added_at: (i.addedAt || null),
+                     buy_qty: (i.buyQty == null ? null : Number(i.buyQty)),
                      category: i.category || null,
                      packs: (i.packs == null ? null : Number(i.packs)),
                      pack_size: (i.packSize == null ? null : Number(i.packSize)),

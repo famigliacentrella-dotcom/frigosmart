@@ -547,7 +547,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Posizione</label>
-                    <select id="item-location" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <select id="item-location" onchange="updateExpiryEstimate()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                         <option value="Frigo">Frigo</option>
                         <option value="Freezer">Freezer</option>
                         <option value="Freezer GR">Freezer GR</option>
@@ -556,7 +556,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Categoria</label>
-                    <select id="item-category" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <select id="item-category" onchange="updateExpiryEstimate()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     </select>
                 </div>
                 <input type="hidden" id="item-mode" value="packs">
@@ -610,8 +610,14 @@
                     </div>
                 </div>
                 <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Data di inserimento</label>
+                    <input type="date" id="item-added" onchange="updateExpiryEstimate()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">Preimpostata a oggi, modificabile.</p>
+                </div>
+                <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Data di scadenza (opzionale)</label>
-                    <input type="date" id="item-expiry" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <input type="date" id="item-expiry" oninput="updateExpiryEstimate()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <p id="item-expiry-hint" class="text-[11px] text-emerald-700 font-medium mt-1"></p>
                 </div>
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeItemModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm">Annulla</button>
