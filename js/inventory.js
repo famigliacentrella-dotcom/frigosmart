@@ -40,15 +40,21 @@
             condimenti: { Frigo: 60, Dispensa: 365 },
             bevande:    { Frigo: 15, Dispensa: 365 },
             surgelati:  { Freezer: 365 }
-            // "altro" assente di proposito: troppo generico per stimare
+            // "altro" non è qui: per la categoria generica si usa il solo
+            // metodo di conservazione (POSITION_DEFAULT qui sotto).
         };
 
+        // Stima basata solo sulla POSIZIONE (metodo di conservazione), usata
+        // quando la categoria è generica/"altro". Indicativa e modificabile.
+        const POSITION_DEFAULT = { Frigo: 5, Freezer: 120, Dispensa: 180 };
+
         // Restituisce la scadenza stimata (YYYY-MM-DD) o '' se non calcolabile.
+        // - categoria nota: giorni per categoria + posizione (se la coppia esiste);
+        // - categoria generica ("altro" o sconosciuta): giorni per sola posizione.
         function estimateExpiryDate(category, location, addedStr) {
-            const table = SHELF_LIFE[category];
-            if (!table) return '';
             const loc = location === 'Freezer GR' ? 'Freezer' : location;
-            const days = table[loc];
+            const table = SHELF_LIFE[category];
+            const days = table ? table[loc] : POSITION_DEFAULT[loc];
             if (days == null) return '';
             return fsAddDaysISO(addedStr || fsTodayISO(), days);
         }
