@@ -53,7 +53,14 @@
 
         async function scanHandwrittenRecipe(file) {
             if (!file) return;
-            if (!file.type || !file.type.startsWith('image/')) { showToast('Seleziona un\'immagine (foto della ricetta).', 'error'); return; }
+            const isImage = file.type && file.type.startsWith('image/');
+            const isPdf = file.type === 'application/pdf';
+            if (!isImage && !isPdf) { showToast('Seleziona una foto o un PDF della ricetta.', 'error'); return; }
+            // Limite prudente: l'invio inline all'AI ha un tetto di dimensione.
+            if (file.size && file.size > 12 * 1024 * 1024) {
+                showToast('File troppo grande (max ~12 MB). Usa una foto più leggera o un PDF di poche pagine.', 'error');
+                return;
+            }
             if (!getActiveApiKey()) {
                 showToast('Serve la chiave API: inseriscila nelle Impostazioni.', 'error');
                 openApiSettingsModal();
@@ -63,14 +70,17 @@
             document.getElementById('recipe-empty-state')?.classList.add('hidden');
             document.getElementById('recipe-result-card')?.classList.add('hidden');
             const sub = document.getElementById('loading-subtitle');
-            if (sub) sub.textContent = 'Leggo la ricetta dalla foto e la trasformo in formato digitale...';
+            if (sub) sub.textContent = isPdf
+                ? 'Leggo la ricetta dal PDF e la trasformo in formato digitale...'
+                : 'Leggo la ricetta dalla foto e la trasformo in formato digitale...';
             document.getElementById('recipe-loading-state')?.classList.remove('hidden');
             const scanBtn = document.getElementById('btn-scan-recipe');
             if (scanBtn) scanBtn.disabled = true;
 
             try {
                 const b64 = await fileToBase64(file);
-                const prompt = `Questa immagine contiene una RICETTA DI CUCINA, scritta a mano o stampata (magari tramandata in famiglia). Leggila con attenzione e trascrivila in italiano in formato strutturato.
+                const prompt = `Questo ${isPdf ? 'PDF' : 'immagine'} contiene una RICETTA DI CUCINA, scritta a mano o stampata (magari tramandata in famiglia). Leggila con attenzione e trascrivila in italiano in formato strutturato.
+- Se il documento contiene più ricette, trascrivi quella principale/più completa (una sola).
 - Estrai: titolo, una breve descrizione, tempo in minuti (stima se assente), difficoltà (Facile/Media/Difficile), porzioni (stima se assente).
 - Elenca gli ingredienti con nome, quantità (numero) e unità tra: g, kg, ml, L, pz, conf. Se una quantità non è leggibile, fai una stima ragionevole.
 - Scrivi il procedimento passo per passo, un passaggio per voce, nel campo "testo". Lascia vuoti i campi del robot da cucina (programma, tempo, temperatura, velocita = ""; antiorario = false; accessorio = "").
